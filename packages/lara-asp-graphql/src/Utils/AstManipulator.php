@@ -61,9 +61,13 @@ use Nuwave\Lighthouse\Schema\Directives\RelationDirective;
 use Nuwave\Lighthouse\Schema\TypeRegistry;
 use Nuwave\Lighthouse\Support\Contracts\Directive;
 
+use function array_is_list;
+use function array_map;
 use function array_merge;
 use function assert;
+use function implode;
 use function in_array;
+use function is_array;
 use function is_string;
 use function json_encode;
 use function mb_strlen;
@@ -73,6 +77,9 @@ use function sprintf;
 
 use const JSON_THROW_ON_ERROR;
 
+/**
+ * @phpstan-type ArgumentValue array<array-key, array<array-key, ?scalar>|scalar|null>|scalar|null
+ */
 class AstManipulator {
     public const string Placeholder = '_';
 
@@ -101,10 +108,16 @@ class AstManipulator {
 
     // <editor-fold desc="AST Helpers">
     // =========================================================================
+    public function isRoot(
+        (TypeDefinitionNode&Node)|(TypeNode&Node)|FieldDefinitionNode|InputValueDefinitionNode|Type|InputObjectField|FieldDefinition|Argument|string $node,
+    ): bool {
+        return $this->getDocument()->isRootType($this->getTypeName($node));
+    }
+
     public function isStandard(
         (TypeDefinitionNode&Node)|(TypeNode&Node)|FieldDefinitionNode|InputValueDefinitionNode|Type|InputObjectField|FieldDefinition|Argument|string $node,
     ): bool {
-        return in_array($this->getTypeName($node), Type::STANDARD_TYPE_NAMES, true);
+        return in_array($this->getTypeName($node), Type::BUILT_IN_SCALAR_NAMES, true);
     }
 
     public function isPlaceholder(
@@ -232,7 +245,7 @@ class AstManipulator {
         $definition = $this->getDocument()->types[$name] ?? null;
 
         if ($definition === null) {
-            $definition = Type::getStandardTypes()[$name] ?? null;
+            $definition = Type::builtInScalars()[$name] ?? null;
         }
 
         if ($definition === null && $types->has($name)) {
@@ -460,7 +473,7 @@ class AstManipulator {
     }
 
     public function getName(
-        InputValueDefinitionNode|(TypeDefinitionNode&Node)|FieldDefinitionNode|InputObjectField|FieldDefinition|Argument|ArgumentNode|Type|TypeReference $node,
+        InputValueDefinitionNode|(TypeDefinitionNode&Node)|FieldDefinitionNode|InputObjectField|FieldDefinition|Argument|ArgumentNode|Type|TypeReference|DirectiveNode $node,
     ): string {
         if ($node instanceof TypeDefinitionNode) {
             $node = $node->getName();
@@ -468,6 +481,7 @@ class AstManipulator {
             $node instanceof InputValueDefinitionNode
             || $node instanceof FieldDefinitionNode
             || $node instanceof ArgumentNode
+            || $node instanceof DirectiveNode
             || $node instanceof TypeReference
         ) {
             $node = $node->name;
@@ -657,7 +671,7 @@ class AstManipulator {
         $node = null;
 
         if ($directive instanceof BaseDirective) {
-            $node = $directive->directiveNode;
+            $node = $directive->directiveNode ?? null;
         } elseif ($directive instanceof DirectiveNode) {
             $node = $directive;
         } else {
@@ -667,6 +681,9 @@ class AstManipulator {
         return $node;
     }
 
+    /**
+     * @param ArgumentValue $default
+     */
     public function addArgument(
         ObjectTypeDefinitionNode|InterfaceTypeDefinitionNode|ObjectType|InterfaceType $definition,
         FieldDefinitionNode|FieldDefinition $field,
@@ -692,7 +709,7 @@ class AstManipulator {
             $argument = ''
                 .($description !== null && $description !== '' ? BlockString::print($description) : '')
                 ."{$name}: {$type}"
-                .($default !== null ? ' = '.json_encode($default, JSON_THROW_ON_ERROR) : '');
+                .($default !== null ? ' = '.$this->value($default) : '');
             $argument = Parser::inputValueDefinition($argument);
 
             $field->arguments[] = $argument;
@@ -736,8 +753,22 @@ class AstManipulator {
     }
 
     /**
-     * @param class-string<Directive> $directive
-     * @param array<string, mixed>    $arguments
+     * @param ArgumentValue $value
+     */
+    public function setArgument(DirectiveNode $node, string $name, mixed $value): void {
+        $argNode  = $this->getArgument($node, $name);
+        $argValue = $this->value($value);
+
+        if ($argNode !== null) {
+            $argNode->value = Parser::valueLiteral($argValue);
+        } else {
+            $node->arguments[] = Parser::argument("{$name}: {$argValue}");
+        }
+    }
+
+    /**
+     * @param class-string<Directive>      $directive
+     * @param array<string, ArgumentValue> $arguments
      */
     public function addDirective(
         FieldDefinitionNode|InputValueDefinitionNode|Argument $node,
@@ -761,7 +792,7 @@ class AstManipulator {
         $node->directives[] = $definition;
 
         foreach ($arguments as $argument => $value) {
-            $definition->arguments[] = Parser::argument($argument.': '.json_encode($value, JSON_THROW_ON_ERROR));
+            $this->setArgument($definition, $argument, $value);
         }
 
         return $definition;
@@ -910,6 +941,31 @@ class AstManipulator {
         }
 
         return $node;
+    }
+
+    /**
+     * @param ArgumentValue $value
+     */
+    private function value(mixed $value): string {
+        // todo(lara-asp-graphql): It should be type safe
+
+        if (is_array($value)) {
+            if (array_is_list($value)) {
+                $string = '['.implode(',', array_map($this->value(...), $value)).']';
+            } else {
+                $string = '{';
+
+                foreach ($value as $k => $v) {
+                    $string .= "{$k}:{$this->value($v)},";
+                }
+
+                $string .= '}';
+            }
+        } else {
+            $string = json_encode($value, JSON_THROW_ON_ERROR);
+        }
+
+        return $string;
     }
     // </editor-fold>
 }

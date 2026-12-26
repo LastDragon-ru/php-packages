@@ -92,6 +92,11 @@ class Source implements TypeSource {
     }
 
     #[Override]
+    public function isRoot(): bool {
+        return $this->getManipulator()->isRoot($this->getType());
+    }
+
+    #[Override]
     public function __toString(): string {
         return $this->getManipulator()->getTypeFullName($this->getType());
     }

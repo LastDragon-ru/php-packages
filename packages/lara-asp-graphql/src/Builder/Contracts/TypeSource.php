@@ -26,4 +26,6 @@ interface TypeSource extends Stringable {
     public function isScalar(): bool;
 
     public function isEnum(): bool;
+
+    public function isRoot(): bool;
 }

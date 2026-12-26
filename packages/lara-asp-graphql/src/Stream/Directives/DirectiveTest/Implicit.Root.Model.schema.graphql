@@ -1,0 +1,7 @@
+type Query {
+    field: [Car] @stream(searchable: false, sortable: false)
+}
+
+type Car {
+    id: ID!
+}

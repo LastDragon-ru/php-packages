@@ -201,11 +201,10 @@ directive @stream(
     sortable: Boolean
 
     """
-    Overrides default builder. Useful if the standard detection
-    algorithm doesn't fit/work. By default, the directive will use
-    the field and its type to determine the Builder to query.
+    Overrides default source. Useful if the standard detection
+    algorithm doesn't fit/work.
     """
-    builder: StreamBuilder
+    resolver: StreamResolver
 
     """
     Overrides default limit.
@@ -272,7 +271,8 @@ enum HasManyType {
     PAGINATOR
 
     """
-    Offset-based pagination like the Laravel "Simple Pagination", which does not count the total number of records.
+    Offset-based pagination like Laravel "Simple Pagination".
+    It does not count the total number of records.
     """
     SIMPLE
 }
@@ -911,23 +911,36 @@ input SearchByTypeRangeInt {
 }
 
 """
-Explicit builder. Only one of fields allowed.
+Explicit resolver. Only one of fields allowed.
 """
-input StreamBuilder {
-    """
-    The reference to a function that provides a Builder instance.
-    """
-    builder: String
+input StreamResolver {
+    model: StreamResolverModel
+    relation: StreamResolverModelRelation
+    resolver: StreamResolverResolver
+}
 
+input StreamResolverModel {
     """
     The class name of the model to query.
     """
-    model: String
+    model: String!
+}
+
+input StreamResolverModelRelation {
+    """
+    The class name of the model to query.
+    """
+    model: String!
 
     """
-    The relation name to query.
+    By default, match with the field name.
     """
     relation: String
+}
+
+input StreamResolverResolver {
+    class: String!
+    method: String
 }
 
 interface C {
@@ -1053,8 +1066,10 @@ interface C {
     ): ASStream!
     @stream(
         sortable: false
-        builder: {
-            model: "LastDragon_ru\\LaraASP\\GraphQL\\Package\\Data\\Models\\TestObject"
+        resolver: {
+            model: {
+                model: "LastDragon_ru\\LaraASP\\GraphQL\\Package\\Data\\Models\\TestObject"
+            }
         }
     )
     @validate
@@ -1196,8 +1211,10 @@ type A {
     ): ASStream!
     @stream(
         sortable: false
-        builder: {
-            model: "LastDragon_ru\\LaraASP\\GraphQL\\Package\\Data\\Models\\TestObject"
+        resolver: {
+            model: {
+                model: "LastDragon_ru\\LaraASP\\GraphQL\\Package\\Data\\Models\\TestObject"
+            }
         }
     )
     @validate

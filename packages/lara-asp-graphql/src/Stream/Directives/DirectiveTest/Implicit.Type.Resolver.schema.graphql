@@ -1,0 +1,11 @@
+type Query {
+    field: CustomType @find
+}
+
+type CustomType {
+    field: [Model] @stream(searchable: false, sortable: false)
+}
+
+type Model {
+    id: ID!
+}

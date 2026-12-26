@@ -1,0 +1,11 @@
+type Query {
+    car: Car @all
+}
+
+type Car {
+    engines: [CarEngine] @stream(searchable: false, sortable: false)
+}
+
+type CarEngine {
+    id: ID!
+}

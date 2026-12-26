@@ -27,11 +27,10 @@ directive @stream(
     sortable: Boolean
 
     """
-    Overrides default builder. Useful if the standard detection
-    algorithm doesn't fit/work. By default, the directive will use
-    the field and its type to determine the Builder to query.
+    Overrides default source. Useful if the standard detection
+    algorithm doesn't fit/work.
     """
-    builder: StreamBuilder
+    resolver: StreamResolver
 
     """
     Overrides default limit.
@@ -49,23 +48,36 @@ on
     | FIELD_DEFINITION
 
 """
-Explicit builder. Only one of fields allowed.
+Explicit resolver. Only one of fields allowed.
 """
-input StreamBuilder {
-    """
-    The reference to a function that provides a Builder instance.
-    """
-    builder: String
+input StreamResolver {
+    model: StreamResolverModel
+    relation: StreamResolverModelRelation
+    resolver: StreamResolverResolver
+}
 
+input StreamResolverModel {
     """
     The class name of the model to query.
     """
-    model: String
+    model: String!
+}
+
+input StreamResolverModelRelation {
+    """
+    The class name of the model to query.
+    """
+    model: String!
 
     """
-    The relation name to query.
+    By default, match with the field name.
     """
     relation: String
+}
+
+input StreamResolverResolver {
+    class: String!
+    method: String
 }
 ```
 
@@ -148,12 +160,12 @@ Cursor pagination:
 }
 ```
 
-## Builder precedence
+## Resolver precedence
 
-* Explicit via `builder` argument
-* Query/Type/Resolver (see [resolver precedence](https://lighthouse-php.com/master/the-basics/fields.html#resolver-precedence))
-* Model (for the root query)
-* Relationship (based on field and type names)
+* Explicit via `resolver` argument
+* Model (for the root query fields), based on the field return type name
+* Relationship (for the type fields), based on the parent model and the field name
+* Lighthouse default resolver (see [resolver precedence](https://lighthouse-php.com/master/the-basics/fields.html#resolver-precedence))
 
 ## Scout
 

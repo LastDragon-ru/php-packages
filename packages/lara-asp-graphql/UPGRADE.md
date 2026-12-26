@@ -409,7 +409,7 @@ This section is actual only if you are extending the package. Please review and 
 [code-links/2b084802cce4981b]: ../lara-asp-graphql-testing/src/Assertions.php#L88-L97
     "\LastDragon_ru\LaraASP\GraphQL\Testing\Assertions::assertGraphQLSchemaEquals()"
 
-[code-links/947cddaaef5e3f1b]: src/Utils/AstManipulator.php#L296-L337
+[code-links/947cddaaef5e3f1b]: src/Utils/AstManipulator.php#L309-L350
     "\LastDragon_ru\LaraASP\GraphQL\Utils\AstManipulator::getOriginType()"
 
 [//]: # (end: code-links)
