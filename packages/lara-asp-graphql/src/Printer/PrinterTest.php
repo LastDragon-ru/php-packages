@@ -38,8 +38,8 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 
 use function in_array;
-use function str_replace;
 use function str_starts_with;
+use function strtr;
 
 /**
  * @internal
@@ -1003,15 +1003,20 @@ final class PrinterTest extends TestCase {
      */
     private static function getSchemaContent(TestData $data, string $path): string {
         $expected      = $data->content($path);
-        static $legacy = InstalledVersions::satisfies(new VersionParser(), 'nuwave/lighthouse', '<6.59.0');
+        static $legacy = match (true) {
+            default                                                                           => null,
+            InstalledVersions::satisfies(new VersionParser(), 'nuwave/lighthouse', '<6.59.0') => [
+                // @see https://github.com/nuwave/lighthouse/commit/52962f5366b7774315d7024162798edee109f93b
+                'Reference to a class that extends `GraphQL\Type\Definition\ScalarType`.' => 'Reference to a class that extends `\\GraphQL\\Type\\Definition\\ScalarType`.',
+            ],
+            InstalledVersions::satisfies(new VersionParser(), 'nuwave/lighthouse', '<6.74.2') => [
+                // @see https://github.com/nuwave/lighthouse/pull/2812
+                'Resolve the field with a mock resolver registered in the test, see `MocksResolvers`.' => 'Allows you to easily hook up a resolver for an endpoint.',
+            ],
+        };
 
-        if ($legacy) {
-            // @see https://github.com/nuwave/lighthouse/commit/52962f5366b7774315d7024162798edee109f93b
-            $expected = str_replace(
-                'Reference to a class that extends `GraphQL\Type\Definition\ScalarType`.',
-                'Reference to a class that extends `\\GraphQL\\Type\\Definition\\ScalarType`.',
-                $expected,
-            );
+        if ($legacy !== null) {
+            $expected = strtr($expected, $legacy);
         }
 
         return $expected;
