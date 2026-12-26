@@ -2,10 +2,11 @@
 
 namespace LastDragon_ru\LaraASP\GraphQL\Stream\Directives;
 
-use Closure;
+use AssertionError;
 use GraphQL\Language\AST\FieldDefinitionNode;
 use GraphQL\Language\AST\InterfaceTypeDefinitionNode;
 use GraphQL\Language\AST\ObjectTypeDefinitionNode;
+use GraphQL\Language\AST\TypeDefinitionNode;
 use GraphQL\Language\Parser;
 use GraphQL\Type\Definition\HasFieldsType;
 use GraphQL\Type\Definition\Type;
@@ -46,17 +47,25 @@ use LastDragon_ru\LaraASP\GraphQL\Stream\Exceptions\FieldIsNotList;
 use LastDragon_ru\LaraASP\GraphQL\Stream\Exceptions\FieldIsSubscription;
 use LastDragon_ru\LaraASP\GraphQL\Stream\Exceptions\FieldIsUnion;
 use LastDragon_ru\LaraASP\GraphQL\Stream\Exceptions\KeyUnknown;
+use LastDragon_ru\LaraASP\GraphQL\Stream\Exceptions\ResolverUnknown;
+use LastDragon_ru\LaraASP\GraphQL\Stream\Resolvers\Method;
+use LastDragon_ru\LaraASP\GraphQL\Stream\Resolvers\Model;
+use LastDragon_ru\LaraASP\GraphQL\Stream\Resolvers\ModelRelation;
+use LastDragon_ru\LaraASP\GraphQL\Stream\Resolvers\Resolver;
 use LastDragon_ru\LaraASP\GraphQL\Stream\StreamValue;
 use LastDragon_ru\LaraASP\GraphQL\Stream\Types\Stream as StreamType;
 use LastDragon_ru\LaraASP\GraphQL\Utils\AstManipulator;
+use Nuwave\Lighthouse\Exceptions\DefinitionException;
 use Nuwave\Lighthouse\Execution\ResolveInfo;
 use Nuwave\Lighthouse\Schema\AST\DocumentAST;
 use Nuwave\Lighthouse\Schema\DirectiveLocator;
 use Nuwave\Lighthouse\Schema\Directives\BaseDirective;
+use Nuwave\Lighthouse\Schema\Directives\ModelDirective;
 use Nuwave\Lighthouse\Schema\Directives\RenameDirective;
 use Nuwave\Lighthouse\Schema\ResolverProvider;
 use Nuwave\Lighthouse\Schema\RootType;
 use Nuwave\Lighthouse\Schema\Values\FieldValue;
+use Nuwave\Lighthouse\Schema\Values\TypeValue;
 use Nuwave\Lighthouse\Scout\ScoutEnhancer;
 use Nuwave\Lighthouse\Scout\SearchDirective;
 use Nuwave\Lighthouse\Support\Contracts\Directive as DirectiveContract;
@@ -66,28 +75,21 @@ use Nuwave\Lighthouse\Support\Contracts\GraphQLContext;
 use Nuwave\Lighthouse\Support\Contracts\ProvidesResolver;
 use Nuwave\Lighthouse\Validation\ValidateDirective;
 use Override;
-use ReflectionClass;
-use ReflectionException;
-use ReflectionFunction;
-use ReflectionNamedType;
 
 use function array_first;
 use function array_key_exists;
 use function array_key_first;
-use function class_exists;
 use function count;
-use function explode;
 use function gettype;
 use function is_a;
 use function is_array;
-use function is_callable;
-use function is_object;
+use function is_int;
 use function is_string;
-use function json_encode;
 use function uksort;
 
-use const JSON_THROW_ON_ERROR;
-
+/**
+ * @phpstan-import-type ArgumentValue from AstManipulator
+ */
 class Directive extends BaseDirective implements FieldResolver, FieldManipulator, BuilderInfoProvider {
     use WithSource;
 
@@ -95,7 +97,7 @@ class Directive extends BaseDirective implements FieldResolver, FieldManipulator
     final public const string Settings      = Package::Name.'.stream';
     final public const string ArgSearchable = 'searchable';
     final public const string ArgSortable   = 'sortable';
-    final public const string ArgBuilder    = 'builder';
+    final public const string ArgResolver   = 'resolver';
     final public const string ArgLimit      = 'limit';
     final public const string ArgKey        = 'key';
 
@@ -119,10 +121,10 @@ class Directive extends BaseDirective implements FieldResolver, FieldManipulator
     #[Override]
     public static function definition(): string {
         $name          = DirectiveLocator::directiveName(static::class);
-        $builder       = self::Name.'Builder';
+        $type          = self::Name;
         $argSearchable = self::ArgSearchable;
         $argSortable   = self::ArgSortable;
-        $argBuilder    = self::ArgBuilder;
+        $argResolver   = self::ArgResolver;
         $argLimit      = self::ArgLimit;
         $argKey        = self::ArgKey;
 
@@ -143,11 +145,10 @@ class Directive extends BaseDirective implements FieldResolver, FieldManipulator
                 {$argSortable}: Boolean
 
                 """
-                Overrides default builder. Useful if the standard detection
-                algorithm doesn't fit/work. By default, the directive will use
-                the field and its type to determine the Builder to query.
+                Overrides default source. Useful if the standard detection
+                algorithm doesn't fit/work.
                 """
-                {$argBuilder}: {$builder}
+                {$argResolver}: {$type}Resolver
 
                 """
                 Overrides default limit.
@@ -163,23 +164,36 @@ class Directive extends BaseDirective implements FieldResolver, FieldManipulator
             ) on FIELD_DEFINITION
 
             """
-            Explicit builder. Only one of fields allowed.
+            Explicit resolver. Only one of fields allowed.
             """
-            input {$builder} {
+            input {$type}Resolver {
+                model:    {$type}ResolverModel
+                relation: {$type}ResolverModelRelation
+                resolver: {$type}ResolverResolver
+            }
+
+            input {$type}ResolverModel {
                 """
                 The class name of the model to query.
                 """
-                model: String
+                model: String!
+            }
+
+            input {$type}ResolverModelRelation {
+                """
+                The class name of the model to query.
+                """
+                model: String!
 
                 """
-                The reference to a function that provides a Builder instance.
-                """
-                builder: String
-
-                """
-                The relation name to query.
+                By default, match with the field name.
                 """
                 relation: String
+            }
+
+            input {$type}ResolverResolver {
+                class: String!
+                method: String
             }
         GRAPHQL;
     }
@@ -219,13 +233,48 @@ class Directive extends BaseDirective implements FieldResolver, FieldManipulator
         }
 
         // Builder?
+        $resolver = $this->getArgResolver();
+
+        if ($resolver === null) {
+            $resolver = $this->getDefaultResolver($manipulator, $source);
+
+            $this->addArgument(
+                $manipulator,
+                self::ArgResolver,
+                match (true) {
+                    default                            => null,
+                    $resolver instanceof Model         => [
+                        'model' => [
+                            'model' => $resolver->model,
+                        ],
+                    ],
+                    $resolver instanceof ModelRelation => [
+                        'relation' => [
+                            'model'    => $resolver->model,
+                            'relation' => $resolver->relation,
+                        ],
+                    ],
+                    $resolver instanceof Method        => [
+                        'resolver' => [
+                            'class'  => $resolver->class,
+                            'method' => $resolver->method,
+                        ],
+                    ],
+                },
+            );
+        }
+
+        if ($resolver === null) {
+            throw new ResolverUnknown($source);
+        }
+
         $this->detector->getFieldBuilderInfo($documentAST, $parentType, $fieldDefinition);
 
         // Searchable?
         $searchable = Cast::toBool($this->directiveArgValue(self::ArgSearchable) ?? $config->stream->search->enabled);
 
         if ($searchable) {
-            $this->addArgument(
+            $this->addFieldArgument(
                 $manipulator,
                 $source,
                 SearchByDirective::class,
@@ -238,7 +287,7 @@ class Directive extends BaseDirective implements FieldResolver, FieldManipulator
         $sortable = Cast::toBool($this->directiveArgValue(self::ArgSortable) ?? $config->stream->sort->enabled);
 
         if ($sortable) {
-            $this->addArgument(
+            $this->addFieldArgument(
                 $manipulator,
                 $source,
                 SortByDirective::class,
@@ -248,20 +297,22 @@ class Directive extends BaseDirective implements FieldResolver, FieldManipulator
         }
 
         // Limit
-        $this->addArgument(
+        $limit = $this->getArgLimit();
+
+        $this->addFieldArgument(
             $manipulator,
             $source,
             StreamLimitDirective::class,
             $config->stream->limit->name,
             $manipulator::Placeholder,
             null,
-            $this->directiveArgValue(self::ArgLimit) !== null
-                ? [StreamLimitDirective::ArgDefault => $this->directiveArgValue(self::ArgLimit)]
+            $limit !== null
+                ? [StreamLimitDirective::ArgDefault => $limit]
                 : [],
         );
 
         // Offset
-        $this->addArgument(
+        $this->addFieldArgument(
             $manipulator,
             $source,
             StreamOffsetDirective::class,
@@ -290,16 +341,28 @@ class Directive extends BaseDirective implements FieldResolver, FieldManipulator
     }
 
     /**
-     * @param class-string<DirectiveContract> $directive
-     * @param array<string, mixed>            $arguments
+     * @param ArgumentValue $value
      */
-    protected function addArgument(
+    private function addArgument(AstManipulator $manipulator, string $name, mixed $value): void {
+        $directive = $manipulator->getDirectiveNode($this);
+
+        if ($directive !== null) {
+            $manipulator->setArgument($directive, $name, $value);
+        }
+    }
+
+    /**
+     * @param class-string<DirectiveContract> $directive
+     * @param ArgumentValue                   $value
+     * @param array<string, ArgumentValue>    $arguments
+     */
+    private function addFieldArgument(
         AstManipulator $manipulator,
         ObjectFieldSource|InterfaceFieldSource $field,
         string $directive,
         string $name,
         string $type,
-        ?string $value = null,
+        mixed $value = null,
         array $arguments = [],
     ): void {
         // Arguments with directive already exists?
@@ -311,7 +374,6 @@ class Directive extends BaseDirective implements FieldResolver, FieldManipulator
         );
 
         if ($argument !== null && $arguments !== []) {
-            // todo(lara-asp-graphql/@stream): Move to AstManipulator + check definition.
             $directiveNode = $manipulator->getDirective($argument, $directive);
             $directiveNode = $directiveNode !== null
                 ? $manipulator->getDirectiveNode($directiveNode)
@@ -319,14 +381,7 @@ class Directive extends BaseDirective implements FieldResolver, FieldManipulator
 
             if ($directiveNode !== null) {
                 foreach ($arguments as $argName => $argValue) {
-                    $argNode  = $manipulator->getArgument($directiveNode, $argName);
-                    $argValue = json_encode($argValue, JSON_THROW_ON_ERROR);
-
-                    if ($argNode !== null) {
-                        $argNode->value = Parser::valueLiteral($argValue);
-                    } else {
-                        $directiveNode->arguments[] = Parser::argument("{$argName}: {$argValue}");
-                    }
+                    $manipulator->setArgument($directiveNode, $argName, $argValue);
                 }
             }
         }
@@ -364,48 +419,38 @@ class Directive extends BaseDirective implements FieldResolver, FieldManipulator
         }
 
         // Resolver?
-        $resolver = $this->getResolver($field);
+        $resolver = $this->getArgResolver();
 
         if ($resolver === null) {
             return null;
         }
 
         // Type
-        $type = null;
+        $type = $resolver->type;
 
-        try {
-            $type = is_array($resolver)
-                ? (new ReflectionClass($resolver[0]))->getMethod($resolver[1])->getReturnType()
-                : (new ReflectionFunction($resolver))->getReturnType();
-            $type = $type instanceof ReflectionNamedType
-                ? $type->getName()
-                : null;
-            $type = $type !== null && class_exists($type)
-                ? $type
-                : null;
+        if ($type === null) {
+            return null;
+        }
 
-            // Scout?
-            if ($type !== null && !is_a($type, ScoutBuilder::class, true)) {
-                $scout = $field->hasArgument(
-                    static function (mixed $argument, AstManipulator $manipulator): bool {
-                        return $manipulator->getDirective($argument, SearchDirective::class) !== null;
-                    },
-                );
+        // Scout?
+        if (!is_a($type, ScoutBuilder::class, true)) {
+            $scout = $field->hasArgument(
+                static function (mixed $argument, AstManipulator $manipulator): bool {
+                    return $manipulator->getDirective($argument, SearchDirective::class) !== null;
+                },
+            );
 
-                if ($scout) {
-                    /** @see ScoutEnhancer */
-                    $type = is_a($type, EloquentBuilder::class, true)
-                        ? ScoutBuilder::class
-                        : null;
-                }
+            if ($scout) {
+                /** @see ScoutEnhancer */
+                $type = is_a($type, EloquentBuilder::class, true)
+                    ? ScoutBuilder::class
+                    : null;
             }
+        }
 
-            // Not supported?
-            if ($type !== null && !$this->streamFactory->isSupported($type)) {
-                throw new BuilderUnsupported($source, $type);
-            }
-        } catch (ReflectionException) {
-            // empty
+        // Not supported?
+        if ($type !== null && !$this->streamFactory->isSupported($type)) {
+            throw new BuilderUnsupported($source, $type);
         }
 
         if ($type !== null) {
@@ -430,15 +475,15 @@ class Directive extends BaseDirective implements FieldResolver, FieldManipulator
             $offset      = $this->getFieldValue(StreamOffsetDirective::class, $manipulator, $source, $info, $args);
 
             // Builder
-            $resolver = $this->getResolver($source);
-            $builder  = $resolver !== null && is_callable($resolver)
+            $resolver = $this->getArgResolver();
+            $builder  = $resolver !== null
                 ? $resolver($root, $args, $context, $info)
                 : null;
-            $builder  = is_object($builder)
+            $builder  = $builder !== null
                 ? $this->getBuilder($builder, $root, $args, $context, $info)
                 : null;
 
-            if (!is_object($builder)) {
+            if ($builder === null) {
                 throw new BuilderInvalid($source, gettype($builder));
             } elseif (!$this->streamFactory->isSupported($builder)) {
                 throw new BuilderUnsupported($source, $builder::class);
@@ -469,6 +514,9 @@ class Directive extends BaseDirective implements FieldResolver, FieldManipulator
         // Scout?
         if ($builder instanceof EloquentBuilder) {
             $enhancer = new class ($info->argumentSet, $builder) extends ScoutEnhancer {
+                /**
+                 * @return ScoutBuilder<EloquentModel>
+                 */
                 #[Override]
                 public function enhanceEloquentBuilder(): ScoutBuilder {
                     return parent::enhanceEloquentBuilder();
@@ -519,139 +567,6 @@ class Directive extends BaseDirective implements FieldResolver, FieldManipulator
         // Return
         return $builder;
     }
-
-    /**
-     * @return Closure(mixed, array<string, mixed>, GraphQLContext, ResolveInfo):mixed|array{class-string, string}|null
-     */
-    protected function getResolver(ObjectFieldSource|InterfaceFieldSource $source): Closure|array|null {
-        $resolver = null;
-        $builder  = (array) $this->directiveArgValue(self::ArgBuilder);
-
-        if ($builder !== []) {
-            if (count($builder) > 1) {
-                // empty
-            } elseif (isset($builder['builder'])) {
-                $resolver = is_string($builder['builder'])
-                    ? $this->getResolverClass($builder['builder'])
-                    : null;
-            } elseif (isset($builder['model'])) {
-                $resolver = is_string($builder['model'])
-                    ? $this->getResolverModel($builder['model'])
-                    : null;
-            } elseif (isset($builder['relation'])) {
-                $resolver = is_string($builder['relation'])
-                    ? $this->getResolverRelation($source->getParent()->getTypeName(), $builder['relation'])
-                    : null;
-            } else {
-                // empty
-            }
-        } else {
-            $parent   = $source->getParent()->getTypeName();
-            $resolver = $this->getResolverQuery($parent, $source->getName());
-
-            if ($resolver === null) {
-                $resolver = RootType::isRootType($parent)
-                    ? $this->getResolverModel(
-                        $this->streamType->getOriginalTypeName($source->getTypeName()),
-                    )
-                    : $this->getResolverRelation($parent, $source->getName());
-            }
-        }
-
-        return $resolver;
-    }
-
-    /**
-     * @return Closure(mixed, array<string, mixed>, GraphQLContext, ResolveInfo): EloquentBuilder<EloquentModel>|null
-     */
-    protected function getResolverRelation(string $model, string $relation): ?Closure {
-        $class    = $this->namespaceModelClass($model);
-        $resolver = null;
-
-        if ((new ModelHelper($class))->isRelation($relation)) {
-            $resolver = static function (mixed $root) use ($class, $relation): EloquentBuilder {
-                // In runtime, we cannot guarantee that the `$root` is the
-                // expected model. So we are checking it explicitly and return
-                // the empty Builder if the model is wrong.
-                return $root instanceof $class
-                    ? (new ModelHelper($root))->getRelation($relation)->getQuery()
-                    : (new ModelHelper($class))->getRelation($relation)->getQuery()->whereRaw('0 = 1');
-            };
-        }
-
-        return $resolver;
-    }
-
-    /**
-     * @return array{class-string, string}|null
-     */
-    protected function getResolverQuery(string $type, string $field): ?array {
-        // We are mimicking to default Lighthouse resolver resolution, thus
-        // custom implementations may not work.
-        if (!($this->provider instanceof ResolverProvider)) {
-            return null;
-        }
-
-        // Determine class
-        $method   = '__invoke';
-        $value    = new class($type, $field) extends FieldValue {
-            /**
-             * @noinspection             PhpMissingParentConstructorInspection
-             * @phpstan-ignore-next-line constructor.missingParentCall (no need to call parent `__construct`)
-             */
-            public function __construct(
-                private readonly string $typeName,
-                private readonly string $fieldName,
-            ) {
-                // no need to call parent
-            }
-
-            #[Override]
-            public function getParentName(): string {
-                return $this->typeName;
-            }
-
-            #[Override]
-            public function getFieldName(): string {
-                return $this->fieldName;
-            }
-        };
-        $helper   = new class() extends ResolverProvider {
-            /**
-             * @return class-string|null
-             */
-            public function getResolverClass(ResolverProvider $provider, FieldValue $value, string $method): ?string {
-                return $provider->findResolverClass($value, $method);
-            }
-        };
-        $class    = $helper->getResolverClass($this->provider, $value, $method);
-        $resolver = $class !== null ? [$class, $method] : null;
-
-        return $resolver;
-    }
-
-    /**
-     * @return Closure(mixed,array<string,mixed>,GraphQLContext,ResolveInfo):EloquentBuilder<covariant EloquentModel>
-     */
-    protected function getResolverModel(string $model): Closure {
-        $class    = $this->namespaceModelClass($model);
-        $resolver = static function () use ($class): EloquentBuilder {
-            return $class::query();
-        };
-
-        return $resolver;
-    }
-
-    /**
-     * @return array{class-string, string}
-     */
-    protected function getResolverClass(string $class): array {
-        [$class, $method] = explode('@', $class, 2) + [null, null];
-        $class            = $this->namespaceClassName($class ?? '');
-        $resolver         = [$class, $method ?? '__invoke'];
-
-        return $resolver;
-    }
     // </editor-fold>
 
     // <editor-fold desc="Arguments">
@@ -701,6 +616,50 @@ class Directive extends BaseDirective implements FieldResolver, FieldManipulator
 
         // Return
         return $key;
+    }
+
+    protected function getArgResolver(): ?Resolver {
+        /** @var ?array{
+         *     model?:    array{model: class-string<EloquentModel>},
+         *     relation?: array{model: class-string<EloquentModel>, relation: ?non-empty-string},
+         *     resolver?: array{class: class-string, method: ?non-empty-string},
+         *     } $value
+         */
+        $value    = $this->directiveArgValue(self::ArgResolver);
+        $resolver = null;
+
+        if (!is_array($value) || count($value) > 1) {
+            return null;
+        }
+
+        if (isset($value['model'])) {
+            $resolver = new Model($value['model']['model']);
+        } elseif (isset($value['relation'])) {
+            $relation = $value['relation']['relation'] ?? $this->definitionNode->name->value ?? '';
+            $resolver = $relation !== ''
+                ? new ModelRelation($value['relation']['model'], $relation)
+                : null;
+        } elseif (isset($value['resolver'])) {
+            $resolver = new Method(
+                $this->container,
+                $value['resolver']['class'],
+                $value['resolver']['method'] ?? '__invoke',
+            );
+        } else {
+            // empty
+        }
+
+        return $resolver;
+    }
+
+    /**
+     * @return ?positive-int
+     */
+    protected function getArgLimit(): ?int {
+        $limit = $this->directiveArgValue(self::ArgLimit);
+        $limit = is_int($limit) && $limit > 0 ? $limit : null;
+
+        return $limit;
     }
 
     /**
@@ -757,6 +716,104 @@ class Directive extends BaseDirective implements FieldResolver, FieldManipulator
         }
 
         return $instance->getFieldArgumentValue($info, $args[$argument] ?? null);
+    }
+    //</editor-fold>
+
+    // <editor-fold desc="Defaults">
+    // =========================================================================
+    protected function getDefaultResolver(
+        AstManipulator $manipulator,
+        ObjectFieldSource|InterfaceFieldSource $source,
+    ): ?Resolver {
+        // Model?
+        $parent   = $source->getParent();
+        $resolver = $parent->isRoot()
+            ? $this->getDefaultResolverModel($manipulator, $source->getTypeName())
+            : $this->getDefaultResolverModelRelation($manipulator, $parent->getTypeName(), $source->getName());
+
+        // Resolver?
+        if ($resolver === null) {
+            $resolver = $this->getDefaultResolverMethod($manipulator, $source);
+        }
+
+        // Return
+        return $resolver;
+    }
+
+    private function getDefaultResolverModel(AstManipulator $manipulator, string $model): ?Model {
+        // Renamed?
+        $directive = $manipulator->getDirective($manipulator->getTypeDefinition($model), ModelDirective::class);
+        $renamed   = $directive?->directiveArgValue('class');
+
+        if (is_string($renamed) && $renamed !== '') {
+            $model = $renamed;
+        }
+
+        // Search
+        $resolver = null;
+
+        try {
+            $resolver = new Model($this->namespaceModelClass($model));
+        } catch (AssertionError | DefinitionException) {
+            // skip
+        }
+
+        // Return
+        return $resolver;
+    }
+
+    private function getDefaultResolverModelRelation(
+        AstManipulator $manipulator,
+        string $model,
+        string $relation,
+    ): ?ModelRelation {
+        $model    = $this->getDefaultResolverModel($manipulator, $model);
+        $resolver = $model !== null && $relation !== '' && (new ModelHelper($model->model))->isRelation($relation)
+            ? new ModelRelation($model->model, $relation)
+            : null;
+
+        return $resolver;
+    }
+
+    private function getDefaultResolverMethod(
+        AstManipulator $manipulator,
+        ObjectFieldSource|InterfaceFieldSource $source,
+    ): ?Method {
+        // Only default Lighthouse resolver resolution is supported.
+        if (!($this->provider instanceof ResolverProvider)) {
+            return null;
+        }
+
+        // If $field/$object is not a Node it is not possible to define the method.
+        $field  = $source->getField();
+        $object = $source->getObject();
+
+        if (!($field instanceof FieldDefinitionNode) || !($object instanceof TypeDefinitionNode)) {
+            return null;
+        }
+
+        // Find
+        $helper   = new class($this->provider) extends ResolverProvider {
+            public function __construct(
+                protected readonly ResolverProvider $provider,
+            ) {
+                // empty
+            }
+
+            #[Override]
+            public function findResolverClass(FieldValue $fieldValue, string $methodName): ?string {
+                return $this->provider->findResolverClass($fieldValue, $methodName);
+            }
+        };
+        $method   = '__invoke';
+        $value    = new FieldValue(new TypeValue($object, $manipulator->getDocument()), $field);
+        $class    = $helper->findResolverClass($value, $method);
+        $resolver = $class !== null
+            ? new Method($this->container, $class, $method)
+            : null;
+
+        // Return
+        return $resolver;
     }
     //</editor-fold>
 }

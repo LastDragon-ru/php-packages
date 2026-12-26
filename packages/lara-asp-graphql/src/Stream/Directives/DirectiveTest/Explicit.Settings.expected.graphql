@@ -1,0 +1,333 @@
+"""
+Use Input as Search Conditions for the current Builder.
+"""
+directive @searchBy
+on
+    | ARGUMENT_DEFINITION
+
+directive @searchByOperatorAllOf
+on
+    | INPUT_FIELD_DEFINITION
+    | SCALAR
+
+directive @searchByOperatorAnyOf
+on
+    | INPUT_FIELD_DEFINITION
+    | SCALAR
+
+directive @searchByOperatorCondition
+on
+    | INPUT_FIELD_DEFINITION
+
+directive @searchByOperatorEqual
+on
+    | ENUM
+    | INPUT_FIELD_DEFINITION
+    | SCALAR
+
+directive @searchByOperatorField
+on
+    | INPUT_FIELD_DEFINITION
+    | SCALAR
+
+directive @searchByOperatorNot
+on
+    | INPUT_FIELD_DEFINITION
+    | SCALAR
+
+"""
+Use Input as Sort Conditions for the current Builder.
+"""
+directive @sortBy
+on
+    | ARGUMENT_DEFINITION
+
+directive @sortByOperatorField
+on
+    | INPUT_FIELD_DEFINITION
+    | SCALAR
+
+directive @sortByOperatorNullsFirst
+on
+    | INPUT_FIELD_DEFINITION
+    | SCALAR
+
+directive @sortByOperatorNullsLast
+on
+    | INPUT_FIELD_DEFINITION
+    | SCALAR
+
+directive @sortByOperatorSort
+on
+    | INPUT_FIELD_DEFINITION
+
+"""
+Splits list of items into the chunks and returns one chunk specified
+by an offset or a cursor.
+"""
+directive @stream(
+    """
+    Overrides default searchable status.
+    """
+    searchable: Boolean
+
+    """
+    Overrides default sortable status.
+    """
+    sortable: Boolean
+
+    """
+    Overrides default source. Useful if the standard detection
+    algorithm doesn't fit/work.
+    """
+    resolver: StreamResolver
+
+    """
+    Overrides default limit.
+    """
+    limit: Int
+
+    """
+    Overrides default unique key. Useful if the standard detection
+    algorithm doesn't fit/work. By default, the directive will use
+    the name of field with `ID!` type.
+    """
+    key: String
+)
+on
+    | FIELD_DEFINITION
+
+directive @streamLimit(
+    default: Int
+    max: Int
+)
+on
+    | ARGUMENT_DEFINITION
+
+directive @streamOffset
+on
+    | ARGUMENT_DEFINITION
+
+"""
+Converts scalar into GraphQL Type. Similar to Lighthouse's `@scalar`
+directive, but uses Laravel Container to resolve instance and also
+supports PHP enums.
+"""
+directive @type(
+    """
+    Reference to a PHP Class/Enum (FQN).
+
+    If not PHP Enum, the Laravel Container with the following additional
+    arguments will be used to resolver the instance:
+
+    * `string $name` - the type name.
+    * `GraphQL\Language\AST\ScalarTypeDefinitionNode $node` - the AST node.
+    * `array&ScalarConfig $config` - the scalar configuration (if `GraphQL\Type\Definition\ScalarType`).
+
+    Resolved instance must be an `GraphQL\Type\Definition\Type&GraphQL\Type\Definition\NamedType` and have a name equal
+    to `$name` argument.
+    """
+    class: String!
+)
+on
+    | SCALAR
+
+"""
+Sort direction.
+"""
+enum SortByTypeDirection {
+    Asc
+    Desc
+}
+
+"""
+Available conditions for `type Model` (only one field allowed at a time).
+"""
+input SearchByConditionModel {
+    """
+    Field condition.
+    """
+    id: SearchByScalarID
+    @searchByOperatorCondition
+}
+
+"""
+Available conditions for `type Model` (only one field allowed at a time).
+"""
+input SearchByRootModel {
+    """
+    All of the conditions must be true.
+    """
+    allOf: [SearchByRootModel!]
+    @searchByOperatorAllOf
+
+    """
+    Any of the conditions must be true.
+    """
+    anyOf: [SearchByRootModel!]
+    @searchByOperatorAnyOf
+
+    """
+    Field.
+    """
+    field: SearchByConditionModel
+    @searchByOperatorField
+
+    """
+    Not.
+    """
+    not: SearchByRootModel
+    @searchByOperatorNot
+}
+
+"""
+Available operators for `scalar ID` (only one operator allowed at a time).
+"""
+input SearchByScalarID {
+    """
+    Equal (`=`).
+    """
+    equal: ID
+    @searchByOperatorEqual
+}
+
+"""
+Sort clause for `type Model` (only one field allowed at a time).
+"""
+input SortByClauseModel {
+    """
+    Field clause.
+    """
+    id: SortByTypeDirection
+    @sortByOperatorSort
+}
+
+"""
+Sort clause for `type Model` (only one field allowed at a time).
+"""
+input SortByRootModel {
+    """
+    Field.
+    """
+    field: SortByClauseModel
+    @sortByOperatorField
+
+    """
+    NULLs first
+    """
+    nullsFirst: SortByClauseModel
+    @sortByOperatorNullsFirst
+
+    """
+    NULLs last
+    """
+    nullsLast: SortByClauseModel
+    @sortByOperatorNullsLast
+}
+
+"""
+Explicit resolver. Only one of fields allowed.
+"""
+input StreamResolver {
+    model: StreamResolverModel
+    relation: StreamResolverModelRelation
+    resolver: StreamResolverResolver
+}
+
+input StreamResolverModel {
+    """
+    The class name of the model to query.
+    """
+    model: String!
+}
+
+input StreamResolverModelRelation {
+    """
+    The class name of the model to query.
+    """
+    model: String!
+
+    """
+    By default, match with the field name.
+    """
+    relation: String
+}
+
+input StreamResolverResolver {
+    class: String!
+    method: String
+}
+
+"""
+Represents a offset for the `@stream` directive. The value can be a
+positive `Int` or a `String`. The `Int` value represents the offset
+(zero-based) to navigate to any position within the stream (= offset
+pagination). And the `String` value represents the cursor and allows
+navigation only to the previous/current/next pages (= cursor
+pagination).
+"""
+scalar StreamOffset
+@type(
+    class: "LastDragon_ru\\LaraASP\\GraphQL\\Stream\\Scalars\\Offset"
+)
+
+type Model {
+    id: ID!
+}
+
+type ModelsStream {
+    """
+    Requested items.
+    """
+    items: [Model!]!
+
+    """
+    Total number of items. Not recommended querying it in each query
+    due to performance.
+    """
+    length: Int
+
+    """
+    Offsets/Cursors to navigate within the stream.
+    """
+    navigation: StreamNavigation!
+}
+
+type Query {
+    field(
+        streamWhere: SearchByRootModel
+        @searchBy
+
+        streamOrder: [SortByRootModel!]
+        @sortBy
+
+        """
+        Maximum count of items to return. The value must be between `1` and `1000`.
+        """
+        streamLimit: Int! = 123
+        @streamLimit
+        @rules(
+            apply: ["integer", "min:1", "max:1000"]
+        )
+
+        """
+        The cursor or offset within the stream to start.
+        """
+        streamOffset: StreamOffset
+        @streamOffset
+    ): ModelsStream!
+    @stream(
+        resolver: {
+            model: {
+                model: "LastDragon_ru\\LaraASP\\GraphQL\\Package\\Models\\Car"
+            }
+        }
+    )
+    @validate
+}
+
+type StreamNavigation {
+    current: StreamOffset!
+    next: StreamOffset
+    previous: StreamOffset
+}

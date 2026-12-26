@@ -77,11 +77,10 @@ directive @stream(
     sortable: Boolean
 
     """
-    Overrides default builder. Useful if the standard detection
-    algorithm doesn't fit/work. By default, the directive will use
-    the field and its type to determine the Builder to query.
+    Overrides default source. Useful if the standard detection
+    algorithm doesn't fit/work.
     """
-    builder: StreamBuilder
+    resolver: StreamResolver
 
     """
     Overrides default limit.
@@ -142,9 +141,9 @@ enum SortByTypeDirection {
 }
 
 """
-Available conditions for `type TestObject` (only one field allowed at a time).
+Available conditions for `type Model` (only one field allowed at a time).
 """
-input SearchByConditionTestObject {
+input SearchByConditionModel {
     """
     Field condition.
     """
@@ -153,31 +152,31 @@ input SearchByConditionTestObject {
 }
 
 """
-Available conditions for `type TestObject` (only one field allowed at a time).
+Available conditions for `type Model` (only one field allowed at a time).
 """
-input SearchByRootTestObject {
+input SearchByRootModel {
     """
     All of the conditions must be true.
     """
-    allOf: [SearchByRootTestObject!]
+    allOf: [SearchByRootModel!]
     @searchByOperatorAllOf
 
     """
     Any of the conditions must be true.
     """
-    anyOf: [SearchByRootTestObject!]
+    anyOf: [SearchByRootModel!]
     @searchByOperatorAnyOf
 
     """
     Field.
     """
-    field: SearchByConditionTestObject
+    field: SearchByConditionModel
     @searchByOperatorField
 
     """
     Not.
     """
-    not: SearchByRootTestObject
+    not: SearchByRootModel
     @searchByOperatorNot
 }
 
@@ -193,9 +192,9 @@ input SearchByScalarID {
 }
 
 """
-Sort clause for `type TestObject` (only one field allowed at a time).
+Sort clause for `type Model` (only one field allowed at a time).
 """
-input SortByClauseTestObject {
+input SortByClauseModel {
     """
     Field clause.
     """
@@ -204,56 +203,69 @@ input SortByClauseTestObject {
 }
 
 """
-Sort clause for `type TestObject` (only one field allowed at a time).
+Sort clause for `type Model` (only one field allowed at a time).
 """
-input SortByRootTestObject {
+input SortByRootModel {
     """
     Field.
     """
-    field: SortByClauseTestObject
+    field: SortByClauseModel
     @sortByOperatorField
 
     """
     NULLs first
     """
-    nullsFirst: SortByClauseTestObject
+    nullsFirst: SortByClauseModel
     @sortByOperatorNullsFirst
 
     """
     NULLs last
     """
-    nullsLast: SortByClauseTestObject
+    nullsLast: SortByClauseModel
     @sortByOperatorNullsLast
 }
 
 """
-Explicit builder. Only one of fields allowed.
+Explicit resolver. Only one of fields allowed.
 """
-input StreamBuilder {
-    """
-    The reference to a function that provides a Builder instance.
-    """
-    builder: String
+input StreamResolver {
+    model: StreamResolverModel
+    relation: StreamResolverModelRelation
+    resolver: StreamResolverResolver
+}
 
+input StreamResolverModel {
     """
     The class name of the model to query.
     """
-    model: String
+    model: String!
+}
+
+input StreamResolverModelRelation {
+    """
+    The class name of the model to query.
+    """
+    model: String!
 
     """
-    The relation name to query.
+    By default, match with the field name.
     """
     relation: String
+}
+
+input StreamResolverResolver {
+    class: String!
+    method: String
 }
 
 interface InterfaceA {
     fieldWithArguments(
         argument: String
-        where: SearchByRootTestObject
-        order: [SortByRootTestObject!]
+        where: SearchByRootModel
+        order: [SortByRootModel!]
         limit: Int!
         offset: StreamOffset
-    ): TestObjectsStream!
+    ): ModelsStream!
 }
 
 interface InterfaceB
@@ -261,26 +273,29 @@ implements
     & InterfaceC
 {
     fieldNotSearchable(
-        order: [SortByRootTestObject!]
+        order: [SortByRootModel!]
         limit: Int!
         offset: StreamOffset
-    ): TestObjectsStream!
+    ): ModelsStream!
 
     fieldWithDirectives(
-        a: SearchByRootTestObject
-        b: [SortByRootTestObject!]
-        c: Int!
-        d: StreamOffset
-    ): TestObjectsStream!
+        a: SearchByRootModel
+    ): ModelsStream!
 }
 
 interface InterfaceC {
     fieldWithDirectives(
-        a: SearchByRootTestObject
-        b: [SortByRootTestObject!]
-        c: Int!
-        d: StreamOffset
-    ): TestObjectsStream!
+        a: SearchByRootModel
+    ): ModelsStream!
+}
+
+interface InterfaceD
+implements
+    & InterfaceC
+{
+    fieldWithDirectives(
+        a: SearchByRootModel
+    ): ModelsStream!
 }
 
 """
@@ -296,242 +311,15 @@ scalar StreamOffset
     class: "LastDragon_ru\\LaraASP\\GraphQL\\Stream\\Scalars\\Offset"
 )
 
-type Query
-implements
-    & InterfaceA
-    & InterfaceB
-    & InterfaceC
-{
-    fieldNotSearchable(
-        order: [SortByRootTestObject!]
-        @sortBy
-
-        """
-        Maximum count of items to return. The value must be between `1` and `100`.
-        """
-        limit: Int! = 25
-        @streamLimit
-        @rules(
-            apply: ["integer", "min:1", "max:100"]
-        )
-
-        """
-        The cursor or offset within the stream to start.
-        """
-        offset: StreamOffset
-        @streamOffset
-    ): TestObjectsStream!
-    @stream(
-        searchable: false
-    )
-    @validate
-
-    fieldNotSortable(
-        where: SearchByRootTestObject
-        @searchBy
-
-        """
-        Maximum count of items to return. The value must be between `1` and `100`.
-        """
-        limit: Int! = 25
-        @streamLimit
-        @rules(
-            apply: ["integer", "min:1", "max:100"]
-        )
-
-        """
-        The cursor or offset within the stream to start.
-        """
-        offset: StreamOffset
-        @streamOffset
-    ): TestObjectsStream!
-    @stream(
-        sortable: false
-    )
-    @validate
-
-    fieldWithArguments(
-        argument: String
-
-        where: SearchByRootTestObject
-        @searchBy
-
-        order: [SortByRootTestObject!]
-        @sortBy
-
-        """
-        Maximum count of items to return. The value must be between `1` and `100`.
-        """
-        limit: Int! = 25
-        @streamLimit
-        @rules(
-            apply: ["integer", "min:1", "max:100"]
-        )
-
-        """
-        The cursor or offset within the stream to start.
-        """
-        offset: StreamOffset
-        @streamOffset
-    ): TestObjectsStream!
-    @stream
-    @validate
-
-    fieldWithDeprecations(
-        a: SearchByRootTestObject
-        @deprecated
-        @searchBy
-
-        b: [SortByRootTestObject!]
-        @deprecated
-        @sortBy
-
-        """
-        Maximum count of items to return. The value must be between `1` and `123`.
-        """
-        c: Int! = 15
-        @deprecated
-        @streamLimit(
-            default: 15
-            max: 123
-        )
-        @rules(
-            apply: ["integer", "min:1", "max:123"]
-        )
-
-        """
-        The cursor or offset within the stream to start.
-        """
-        d: StreamOffset
-        @deprecated
-        @streamOffset
-
-        where: SearchByRootTestObject
-        @searchBy
-
-        order: [SortByRootTestObject!]
-        @sortBy
-
-        """
-        Maximum count of items to return. The value must be between `1` and `100`.
-        """
-        limit: Int! = 15
-        @streamLimit(
-            default: 15
-        )
-        @rules(
-            apply: ["integer", "min:1", "max:100"]
-        )
-
-        """
-        The cursor or offset within the stream to start.
-        """
-        offset: StreamOffset
-        @streamOffset
-    ): TestObjectsStream!
-    @stream(
-        limit: 15
-    )
-    @validate
-
-    fieldWithDirectives(
-        a: SearchByRootTestObject
-        @searchBy
-
-        b: [SortByRootTestObject!]
-        @sortBy
-
-        """
-        Maximum count of items to return. The value must be between `1` and `10`.
-        """
-        c: Int! = 10
-        @streamLimit(
-            default: 15
-            max: 10
-        )
-        @rules(
-            apply: ["integer", "min:1", "max:10"]
-        )
-
-        """
-        The cursor or offset within the stream to start.
-        """
-        d: StreamOffset
-        @streamOffset
-    ): TestObjectsStream!
-    @stream
-    @validate
-
-    fieldWithDirectivesAndDefaults(
-        a: SearchByRootTestObject
-        @searchBy
-
-        b: [SortByRootTestObject!]
-        @sortBy
-
-        """
-        Maximum count of items to return. The value must be between `1` and `100`.
-        """
-        c: Int! = 15
-        @streamLimit(
-            default: 15
-        )
-        @rules(
-            apply: ["integer", "min:1", "max:100"]
-        )
-
-        """
-        The cursor or offset within the stream to start.
-        """
-        d: StreamOffset
-        @streamOffset
-    ): TestObjectsStream!
-    @stream(
-        limit: 15
-    )
-    @validate
-
-    fieldWithoutArguments(
-        where: SearchByRootTestObject
-        @searchBy
-
-        order: [SortByRootTestObject!]
-        @sortBy
-
-        """
-        Maximum count of items to return. The value must be between `1` and `100`.
-        """
-        limit: Int! = 25
-        @streamLimit
-        @rules(
-            apply: ["integer", "min:1", "max:100"]
-        )
-
-        """
-        The cursor or offset within the stream to start.
-        """
-        offset: StreamOffset
-        @streamOffset
-    ): TestObjectsStream!
-    @stream
-    @validate
-}
-
-type StreamNavigation {
-    current: StreamOffset!
-    next: StreamOffset
-    previous: StreamOffset
-}
-
-type TestObject {
+type Model {
     id: ID!
 }
 
-type TestObjectsStream {
+type ModelsStream {
     """
     Requested items.
     """
-    items: [TestObject!]!
+    items: [Model!]!
 
     """
     Total number of items. Not recommended querying it in each query
@@ -543,4 +331,111 @@ type TestObjectsStream {
     Offsets/Cursors to navigate within the stream.
     """
     navigation: StreamNavigation!
+}
+
+type Query
+implements
+    & InterfaceA
+    & InterfaceB
+    & InterfaceC
+    & InterfaceD
+{
+    fieldNotSearchable(
+        order: [SortByRootModel!]
+        @sortBy
+
+        """
+        Maximum count of items to return. The value must be between `1` and `100`.
+        """
+        limit: Int! = 25
+        @streamLimit
+        @rules(
+            apply: ["integer", "min:1", "max:100"]
+        )
+
+        """
+        The cursor or offset within the stream to start.
+        """
+        offset: StreamOffset
+        @streamOffset
+    ): ModelsStream!
+    @stream(
+        searchable: false
+        resolver: {
+            model: {
+                model: "LastDragon_ru\\LaraASP\\GraphQL\\Package\\Models\\Car"
+            }
+        }
+    )
+    @validate
+
+    fieldWithArguments(
+        argument: String
+
+        where: SearchByRootModel
+        @searchBy
+
+        order: [SortByRootModel!]
+        @sortBy
+
+        """
+        Maximum count of items to return. The value must be between `1` and `100`.
+        """
+        limit: Int! = 25
+        @streamLimit
+        @rules(
+            apply: ["integer", "min:1", "max:100"]
+        )
+
+        """
+        The cursor or offset within the stream to start.
+        """
+        offset: StreamOffset
+        @streamOffset
+    ): ModelsStream!
+    @stream(
+        resolver: {
+            model: {
+                model: "LastDragon_ru\\LaraASP\\GraphQL\\Package\\Models\\Car"
+            }
+        }
+    )
+    @validate
+
+    fieldWithDirectives(
+        a: SearchByRootModel
+        @searchBy
+
+        b: [SortByRootModel!]
+        @sortBy
+
+        """
+        Maximum count of items to return. The value must be between `1` and `100`.
+        """
+        c: Int! = 25
+        @streamLimit
+        @rules(
+            apply: ["integer", "min:1", "max:100"]
+        )
+
+        """
+        The cursor or offset within the stream to start.
+        """
+        d: StreamOffset
+        @streamOffset
+    ): ModelsStream!
+    @stream(
+        resolver: {
+            model: {
+                model: "LastDragon_ru\\LaraASP\\GraphQL\\Package\\Models\\Car"
+            }
+        }
+    )
+    @validate
+}
+
+type StreamNavigation {
+    current: StreamOffset!
+    next: StreamOffset
+    previous: StreamOffset
 }

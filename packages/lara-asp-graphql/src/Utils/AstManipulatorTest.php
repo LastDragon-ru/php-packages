@@ -5,6 +5,7 @@ namespace LastDragon_ru\LaraASP\GraphQL\Utils;
 use Closure;
 use Exception;
 use GraphQL\Language\AST\ArgumentNode;
+use GraphQL\Language\AST\DirectiveNode;
 use GraphQL\Language\AST\FieldDefinitionNode;
 use GraphQL\Language\AST\InputValueDefinitionNode;
 use GraphQL\Language\AST\InterfaceTypeDefinitionNode;
@@ -48,6 +49,7 @@ use function is_string;
 
 /**
  * @internal
+ * @phpstan-import-type ArgumentValue from AstManipulator
  */
 #[CoversClass(AstManipulator::class)]
 final class AstManipulatorTest extends TestCase {
@@ -63,6 +65,11 @@ final class AstManipulatorTest extends TestCase {
 
     // <editor-fold desc="Tests">
     // =========================================================================
+    #[DataProvider('dataProviderIsRoot')]
+    public function testIsRoot(bool $expected, string $type, string $schema): void {
+        self::assertSame($expected, $this->getManipulator($schema)->isRoot($type));
+    }
+
     public function testIsStandard(): void {
         $manipulator = $this->getManipulator(
             <<<'GRAPHQL'
@@ -337,6 +344,7 @@ final class AstManipulatorTest extends TestCase {
     /**
      * @param Closure(AstManipulator): (ObjectTypeDefinitionNode|InterfaceTypeDefinitionNode|ObjectType|InterfaceType)                                      $definitionFactory
      * @param Closure(AstManipulator, ObjectTypeDefinitionNode|InterfaceTypeDefinitionNode|ObjectType|InterfaceType): (FieldDefinitionNode|FieldDefinition) $fieldFactory
+     * @param ArgumentValue                                                                                                                                 $default
      */
     #[DataProvider('dataProviderAddArgument')]
     public function testAddArgument(
@@ -363,6 +371,27 @@ final class AstManipulatorTest extends TestCase {
             $this->useGraphQLSchema($manipulator->getDocument());
             $this->assertGraphQLExportableEquals($expected, $definition);
         }
+    }
+
+    /**
+     * @param Closure(AstManipulator): DirectiveNode $nodeFactory
+     * @param ArgumentValue                          $value
+     */
+    #[DataProvider('dataProviderSetArgument')]
+    public function testSetArgument(
+        string $expected,
+        string $schema,
+        Closure $nodeFactory,
+        string $name,
+        mixed $value,
+    ): void {
+        $manipulator = $this->getManipulator($schema);
+        $node        = $nodeFactory($manipulator);
+
+        $manipulator->setArgument($node, $name, $value);
+
+        $this->useGraphQLSchema($manipulator->getDocument());
+        $this->assertGraphQLExportableEquals($expected, $node);
     }
 
     public function testFindArgument(): void {
@@ -423,8 +452,8 @@ final class AstManipulatorTest extends TestCase {
     }
 
     /**
-     * @param class-string<Directive> $directive
-     * @param array<string, mixed>    $arguments
+     * @param class-string<Directive>      $directive
+     * @param array<string, ArgumentValue> $arguments
      */
     #[DataProvider('dataProviderAddDirective')]
     public function testAddDirective(
@@ -675,7 +704,7 @@ final class AstManipulatorTest extends TestCase {
      *      Closure(AstManipulator, ObjectTypeDefinitionNode|InterfaceTypeDefinitionNode|ObjectType|InterfaceType): (FieldDefinitionNode|FieldDefinition),
      *      string,
      *      string,
-     *      mixed,
+     *      ArgumentValue,
      *      ?string,
      *      }>
      */
@@ -915,11 +944,116 @@ final class AstManipulatorTest extends TestCase {
     }
 
     /**
+     * @return array<string, array{string, string, Closure(AstManipulator): DirectiveNode, string, ArgumentValue}>
+     */
+    public static function dataProviderSetArgument(): array {
+        $schema = <<<'GRAPHQL'
+            directive @test(a: String! = "a", b: String, c: Properties, d: [Properties]) on OBJECT | INTERFACE
+
+            input Properties {
+                a: String!
+                b: String
+            }
+            GRAPHQL;
+
+        return [
+            'DirectiveNode: no arguments/no argument' => [
+                <<<'GRAPHQL'
+                @test(
+                    a: "value"
+                )
+                GRAPHQL,
+                $schema,
+                static fn () => Parser::directive('@test'),
+                'a',
+                'value',
+            ],
+            'DirectiveNode: no arguments/argument'    => [
+                <<<'GRAPHQL'
+                @test(
+                    a: "value"
+                )
+                GRAPHQL,
+                $schema,
+                static fn () => Parser::directive('@test(a: "a")'),
+                'a',
+                'value',
+            ],
+            'DirectiveNode: arguments/no argument'    => [
+                <<<'GRAPHQL'
+                @test(
+                    b: "b"
+                    a: "value"
+                )
+                GRAPHQL,
+                $schema,
+                static fn () => Parser::directive('@test(b: "b")'),
+                'a',
+                'value',
+            ],
+            'DirectiveNode: arguments/argument'       => [
+                <<<'GRAPHQL'
+                @test(
+                    a: "value"
+                    b: "b"
+                )
+                GRAPHQL,
+                $schema,
+                static fn () => Parser::directive('@test(a: "a", b: "b")'),
+                'a',
+                'value',
+            ],
+            'object'                                  => [
+                <<<'GRAPHQL'
+                @test(
+                    c: {
+                        a: "aa"
+                        b: "bb"
+                    }
+                )
+                GRAPHQL,
+                $schema,
+                static fn () => Parser::directive('@test'),
+                'c',
+                [
+                    'a' => 'aa',
+                    'b' => 'bb',
+                ],
+            ],
+            'list'                                    => [
+                <<<'GRAPHQL'
+                @test(
+                    d: [
+                        {
+                            a: "aa"
+                        }
+                        {
+                            b: "bb"
+                        }
+                    ]
+                )
+                GRAPHQL,
+                $schema,
+                static fn () => Parser::directive('@test'),
+                'd',
+                [
+                    [
+                        'a' => 'aa',
+                    ],
+                    [
+                        'b' => 'bb',
+                    ],
+                ],
+            ],
+        ];
+    }
+
+    /**
      * @return array<string, array{
      *      Exception|string,
      *      FieldDefinitionNode|InputValueDefinitionNode|Argument,
      *      class-string<Directive>,
-     *      array<string, mixed>
+     *      array<string, ArgumentValue>
      *      }>
      */
     public static function dataProviderAddDirective(): array {
@@ -1334,14 +1468,51 @@ final class AstManipulatorTest extends TestCase {
                         key: "id"
                         searchable: false
                         sortable: false
-                        builder: {
-                            model: "\\LastDragon_ru\\LaraASP\\GraphQL\\Package\\Data\\Models\\TestObject"
+                        resolver: {
+                            model: {
+                                model: "\\LastDragon_ru\\LaraASP\\GraphQL\\Package\\Data\\Models\\TestObject"
+                            }
                         }
                     )
                 }
 
                 type Test {
                     field: Int
+                }
+                GRAPHQL,
+            ],
+        ];
+    }
+
+    /**
+     * @return array<string, array{bool, string, string}>
+     */
+    public static function dataProviderIsRoot(): array {
+        return [
+            'standard: true'  => [
+                true,
+                'Query',
+                <<<'GRAPHQL'
+                scalar A
+                GRAPHQL,
+            ],
+            'standard: false' => [
+                false,
+                'A',
+                <<<'GRAPHQL'
+                scalar A
+                GRAPHQL,
+            ],
+            'renamed'         => [
+                true,
+                'MyQuery',
+                <<<'GRAPHQL'
+                schema {
+                    query: MyQuery
+                }
+
+                type MyQuery {
+                    id: ID!
                 }
                 GRAPHQL,
             ],

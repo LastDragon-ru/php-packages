@@ -1,0 +1,7 @@
+type Query {
+    field: [Model] @stream(searchable: false, sortable: false)
+}
+
+type Model {
+    id: ID!
+}

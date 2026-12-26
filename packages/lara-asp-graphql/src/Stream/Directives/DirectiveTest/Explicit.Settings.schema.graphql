@@ -1,0 +1,9 @@
+type Query {
+    field: [Model] @stream(
+        resolver: {model: {model: "LastDragon_ru\\LaraASP\\GraphQL\\Package\\Models\\Car"}}
+    )
+}
+
+type Model {
+    id: ID!
+}

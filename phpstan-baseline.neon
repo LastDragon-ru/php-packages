@@ -1819,27 +1819,9 @@ parameters:
 			path: packages/lara-asp-graphql/src/SortBy/Sorters/QuerySorterTest.php
 
 		-
-			rawMessage: 'Method Nuwave\Lighthouse\Scout\ScoutEnhancer@anonymous/lara-asp-graphql/src/Stream/Directives/Directive.php:471::enhanceEloquentBuilder() return type with generic class Laravel\Scout\Builder does not specify its types: TModel'
-			identifier: missingType.generics
-			count: 1
-			path: packages/lara-asp-graphql/src/Stream/Directives/Directive.php
-
-		-
 			rawMessage: 'Call to protected method getArgKey() of class LastDragon_ru\LaraASP\GraphQL\Stream\Directives\Directive.'
 			identifier: method.protected
 			count: 1
-			path: packages/lara-asp-graphql/src/Stream/Directives/DirectiveTest.php
-
-		-
-			rawMessage: 'Call to protected method getResolver() of class LastDragon_ru\LaraASP\GraphQL\Stream\Directives\Directive.'
-			identifier: method.protected
-			count: 4
-			path: packages/lara-asp-graphql/src/Stream/Directives/DirectiveTest.php
-
-		-
-			rawMessage: 'Call to protected method getResolverQuery() of class LastDragon_ru\LaraASP\GraphQL\Stream\Directives\Directive.'
-			identifier: method.protected
-			count: 2
 			path: packages/lara-asp-graphql/src/Stream/Directives/DirectiveTest.php
 
 		-

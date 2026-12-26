@@ -15,11 +15,13 @@ use Illuminate\Database\Eloquent\Builder as EloquentBuilder;
 use Illuminate\Database\Eloquent\Model as EloquentModel;
 use Illuminate\Database\Query\Builder as QueryBuilder;
 use Laravel\Scout\Builder as ScoutBuilder;
+use LastDragon_ru\LaraASP\Core\Application\ContainerResolver;
 use LastDragon_ru\LaraASP\GraphQL\Builder\BuilderInfo;
 use LastDragon_ru\LaraASP\GraphQL\Builder\BuilderInfoDetector;
-use LastDragon_ru\LaraASP\GraphQL\Builder\Exceptions\BuilderUnknown;
 use LastDragon_ru\LaraASP\GraphQL\Builder\ManipulatorFactory;
+use LastDragon_ru\LaraASP\GraphQL\Builder\Sources\InterfaceFieldArgumentSource;
 use LastDragon_ru\LaraASP\GraphQL\Builder\Sources\InterfaceFieldSource;
+use LastDragon_ru\LaraASP\GraphQL\Builder\Sources\ObjectFieldArgumentSource;
 use LastDragon_ru\LaraASP\GraphQL\Builder\Sources\ObjectFieldSource;
 use LastDragon_ru\LaraASP\GraphQL\Builder\Sources\ObjectSource;
 use LastDragon_ru\LaraASP\GraphQL\Config\Config;
@@ -27,11 +29,9 @@ use LastDragon_ru\LaraASP\GraphQL\Exceptions\ArgumentAlreadyDefined;
 use LastDragon_ru\LaraASP\GraphQL\Package\Data\Models\TestObject;
 use LastDragon_ru\LaraASP\GraphQL\Package\Data\Models\TestObjectSearchable;
 use LastDragon_ru\LaraASP\GraphQL\Package\Data\Models\WithTestObject;
-use LastDragon_ru\LaraASP\GraphQL\Package\Data\Queries\Query;
+use LastDragon_ru\LaraASP\GraphQL\Package\Data\Queries\Field;
 use LastDragon_ru\LaraASP\GraphQL\Package\Data\Types\CustomType;
-use LastDragon_ru\LaraASP\GraphQL\Package\Data\Types\CustomType\Field;
 use LastDragon_ru\LaraASP\GraphQL\Package\Models\Car;
-use LastDragon_ru\LaraASP\GraphQL\Package\Models\CarEngine;
 use LastDragon_ru\LaraASP\GraphQL\Package\Requirements\RequiresLaravelScout;
 use LastDragon_ru\LaraASP\GraphQL\Package\TestCase;
 use LastDragon_ru\LaraASP\GraphQL\PackageConfig;
@@ -50,7 +50,12 @@ use LastDragon_ru\LaraASP\GraphQL\Stream\Exceptions\FieldIsNotList;
 use LastDragon_ru\LaraASP\GraphQL\Stream\Exceptions\FieldIsSubscription;
 use LastDragon_ru\LaraASP\GraphQL\Stream\Exceptions\FieldIsUnion;
 use LastDragon_ru\LaraASP\GraphQL\Stream\Exceptions\KeyUnknown;
+use LastDragon_ru\LaraASP\GraphQL\Stream\Exceptions\ResolverUnknown;
 use LastDragon_ru\LaraASP\GraphQL\Stream\Offset as StreamOffset;
+use LastDragon_ru\LaraASP\GraphQL\Stream\Resolvers\Method;
+use LastDragon_ru\LaraASP\GraphQL\Stream\Resolvers\Model;
+use LastDragon_ru\LaraASP\GraphQL\Stream\Resolvers\ModelRelation;
+use LastDragon_ru\LaraASP\GraphQL\Stream\Resolvers\Resolver;
 use LastDragon_ru\LaraASP\GraphQL\Stream\Streams\Stream;
 use LastDragon_ru\LaraASP\GraphQL\Stream\Types\Stream as StreamType;
 use LastDragon_ru\LaraASP\GraphQL\Utils\AstManipulator;
@@ -78,6 +83,7 @@ use Nuwave\Lighthouse\Testing\MakesGraphQLRequests;
 use Override;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\DisableReturnValueGenerationForTestDoubles;
 use ReflectionClass;
 use stdClass;
 
@@ -92,6 +98,7 @@ use const JSON_THROW_ON_ERROR;
  * @internal
  */
 #[CoversClass(Directive::class)]
+#[DisableReturnValueGenerationForTestDoubles]
 final class DirectiveTest extends TestCase {
     use MakesGraphQLRequests;
     use WithTestObject;
@@ -280,7 +287,13 @@ final class DirectiveTest extends TestCase {
             );
     }
 
-    public function testManipulateFieldDefinition(): void {
+    /**
+     * @param non-empty-string           $expected
+     * @param non-empty-string           $graphql
+     * @param Closure(static): void|null $prepare
+     */
+    #[DataProvider('dataProviderManipulateFieldDefinition')]
+    public function testManipulateFieldDefinition(string $expected, string $graphql, ?Closure $prepare = null): void {
         $this->setConfiguration(PackageConfig::class, static function (Config $config): void {
             $config->searchBy->operators = [
                 Operators::ID => [
@@ -288,16 +301,14 @@ final class DirectiveTest extends TestCase {
                 ],
             ];
         });
-        $this->setConfig([
-            'lighthouse.namespaces.models' => [
-                (new ReflectionClass(TestObject::class))->getNamespaceName(),
-            ],
-        ]);
 
-        $this->useGraphQLSchema(TestData::get()->content('schema.graphql'));
-        $this->assertGraphQLSchemaEquals(
-            TestData::get()->content('schema-expected.graphql'),
-        );
+        if ($prepare !== null) {
+            $prepare($this);
+        }
+
+        $this->useGraphQLSchema(TestData::get()->content($graphql));
+
+        $this->assertGraphQLSchemaEquals(TestData::get()->content($expected));
         $this->assertGraphQLSchemaValid();
     }
 
@@ -320,28 +331,23 @@ final class DirectiveTest extends TestCase {
 
         $directives->setResolved('stream', StreamDirective::class);
 
-        $this->useGraphQLSchema(TestData::get()->content('scout.graphql'));
+        $this->useGraphQLSchema(TestData::get()->content('Scout.schema.graphql'));
         $this->assertGraphQLSchemaEquals(
-            TestData::get()->content('scout-expected.graphql'),
+            TestData::get()->content('Scout.expected.graphql'),
         );
         $this->assertGraphQLSchemaValid();
     }
 
     public function testManipulateFieldDefinitionBuilderUnknown(): void {
-        self::expectException(BuilderUnknown::class);
-        self::expectExceptionMessage('Impossible to determine builder type for `type Query { field }`.');
+        self::expectExceptionObject(new ResolverUnknown('type Query { field }'));
 
         $directive = Mockery::mock(Directive::class, new WithProperties(), PropertiesMock::class);
+        $directive->shouldAllowMockingProtectedMethods();
         $directive->makePartial();
         $directive
             ->shouldUseProperty('config')
             ->value(
                 $this->app()->make(PackageConfig::class),
-            );
-        $directive
-            ->shouldUseProperty('detector')
-            ->value(
-                $this->app()->make(BuilderInfoDetector::class),
             );
         $directive
             ->shouldUseProperty('streamType')
@@ -354,7 +360,7 @@ final class DirectiveTest extends TestCase {
                 $this->app()->make(ManipulatorFactory::class),
             );
         $directive
-            ->shouldReceive('getBuilderInfo')
+            ->shouldReceive('getDefaultResolver')
             ->once()
             ->andReturn(null);
 
@@ -469,15 +475,14 @@ final class DirectiveTest extends TestCase {
     }
 
     /**
-     * @param Closure(AstManipulator): (ObjectFieldSource|InterfaceFieldSource) $sourceFactory
-     * @param Closure():mixed|array{string, string}|null                        $resolver
+     * @param Closure(AstManipulator): (ObjectFieldSource|InterfaceFieldSource|ObjectFieldArgumentSource|InterfaceFieldArgumentSource) $sourceFactory
      */
     #[DataProvider('dataProviderGetBuilderInfo')]
     public function testGetBuilderInfo(
         Exception|BuilderInfo|null $expected,
         Closure $sourceFactory,
-        Closure|array|null $resolver,
-        ?string $builder,
+        ?Resolver $resolver,
+        ?bool $supported,
     ): void {
         if ($expected instanceof Exception) {
             self::expectExceptionObject($expected);
@@ -490,20 +495,18 @@ final class DirectiveTest extends TestCase {
         $directive->shouldAllowMockingProtectedMethods();
         $directive->makePartial();
         $directive
-            ->shouldReceive('getResolver')
-            ->with($source)
+            ->shouldReceive('getArgResolver')
             ->once()
             ->andReturn($resolver);
 
-        if ($builder !== null) {
+        if ($supported !== null) {
             $directive
                 ->shouldUseProperty('streamFactory')
                 ->value(
                     Mockery::mock(StreamFactory::class)
                         ->shouldReceive('isSupported')
-                        ->with($builder)
                         ->once()
-                        ->andReturn(true)
+                        ->andReturn($supported)
                         ->getMock(),
                 );
         }
@@ -734,16 +737,15 @@ final class DirectiveTest extends TestCase {
     }
 
     /**
-     * @param Closure(AstManipulator): (ObjectFieldSource|InterfaceFieldSource) $sourceFactory
-     * @param Closure():mixed|array{class-string, string}|null                  $resolver
+     * @param Closure(AstManipulator): (ObjectFieldSource|InterfaceFieldSource|ObjectFieldArgumentSource|InterfaceFieldArgumentSource) $sourceFactory
      */
     #[DataProvider('dataProviderGetBuilderInfoScoutBuilder')]
     #[RequiresLaravelScout]
     public function testGetBuilderInfoScoutBuilder(
         Exception|BuilderInfo|null $expected,
         Closure $sourceFactory,
-        Closure|array|null $resolver,
-        ?string $builder,
+        ?Resolver $resolver,
+        ?bool $supported,
     ): void {
         if ($expected instanceof Exception) {
             self::expectExceptionObject($expected);
@@ -755,343 +757,23 @@ final class DirectiveTest extends TestCase {
         $directive->shouldAllowMockingProtectedMethods();
         $directive->makePartial();
         $directive
-            ->shouldReceive('getResolver')
-            ->with($source)
+            ->shouldReceive('getArgResolver')
             ->once()
             ->andReturn($resolver);
 
-        if ($builder !== null) {
+        if ($supported !== null) {
             $directive
                 ->shouldUseProperty('streamFactory')
                 ->value(
                     Mockery::mock(StreamFactory::class)
                         ->shouldReceive('isSupported')
-                        ->with($builder)
                         ->once()
-                        ->andReturn(true)
+                        ->andReturn($supported)
                         ->getMock(),
                 );
         }
 
         self::assertEquals($expected, $directive->getBuilderInfo($source));
-    }
-
-    public function testGetResolver(): void {
-        // Prepare
-        $parent    = new ObjectSource(
-            Mockery::mock(AstManipulator::class)->makePartial(),
-            new ObjectType(['name' => 'Car', 'fields' => []]),
-        );
-        $directive = Mockery::mock(Directive::class, new WithProperties(), PropertiesMock::class);
-        $directive->shouldAllowMockingProtectedMethods();
-        $directive->makePartial();
-        $directive
-            ->shouldUseProperty('streamType')
-            ->value(
-                $this->app()->make(StreamType::class),
-            );
-
-        // Query
-        $source   = $parent->getField(Parser::fieldDefinition('query: String'));
-        $expected = [stdClass::class, 'method'];
-
-        $directive
-            ->shouldReceive('getResolverQuery')
-            ->with($parent->getTypeName(), $source->getName())
-            ->once()
-            ->andReturns($expected);
-
-        self::assertEquals($expected, $directive->getResolver($source));
-
-        // Type
-        $source   = $parent->getField(Parser::fieldDefinition('type: String'));
-        $expected = static function (mixed $root, array $args, GraphQLContext $context, ResolveInfo $info): mixed {
-            return null;
-        };
-
-        $directive
-            ->shouldReceive('getResolverQuery')
-            ->with($parent->getTypeName(), $source->getName())
-            ->once()
-            ->andReturns(null);
-        $directive
-            ->shouldReceive('getResolverRelation')
-            ->with($parent->getTypeName(), $source->getName())
-            ->once()
-            ->andReturn($expected);
-
-        self::assertSame($expected, $directive->getResolver($source));
-
-        // Root type
-        $parent   = new ObjectSource(
-            Mockery::mock(AstManipulator::class)->makePartial(),
-            new ObjectType(['name' => 'Query', 'fields' => []]),
-        );
-        $source   = $parent->getField(Parser::fieldDefinition('root: String'));
-        $expected = static function (mixed $root, array $args, GraphQLContext $context, ResolveInfo $info): mixed {
-            return null;
-        };
-
-        $directive
-            ->shouldReceive('getResolverQuery')
-            ->with($parent->getTypeName(), $source->getName())
-            ->once()
-            ->andReturns(null);
-        $directive
-            ->shouldReceive('getResolverModel')
-            ->with($source->getTypeName())
-            ->once()
-            ->andReturn($expected);
-
-        self::assertSame($expected, $directive->getResolver($source));
-    }
-
-    /**
-     * @param array{method: string, args: array<array-key, mixed>}|null $expected
-     */
-    #[DataProvider('dataProviderGetResolverExplicit')]
-    public function testGetResolverExplicit(?array $expected, string $arguments): void {
-        // Prepare
-        $this->setConfig([
-            'lighthouse.namespaces.models' => [
-                (new ReflectionClass(Car::class))->getNamespaceName(),
-            ],
-        ]);
-
-        $field     = Parser::fieldDefinition('test: String');
-        $object    = new ObjectSource(
-            Mockery::mock(AstManipulator::class)->makePartial(),
-            new ObjectType(['name' => 'Car', 'fields' => []]),
-        );
-        $source    = $object->getField($field);
-        $directive = Mockery::mock(Directive::class, new WithProperties(), PropertiesMock::class);
-        $directive->shouldAllowMockingProtectedMethods();
-        $directive->makePartial();
-        $directive->hydrate(
-            Parser::directive("@stream(builder: {$arguments})"),
-            $field,
-        );
-
-        if ($expected !== null) {
-            $directive
-                ->shouldReceive($expected['method'])
-                ->withArgs($expected['args'])
-                ->once()
-                ->andReturns();
-        }
-
-        $actual = $directive->getResolver($source);
-
-        if ($expected === null) {
-            self::assertNull($actual);
-        }
-    }
-
-    public function testGetResolverRelation(): void {
-        // Prepare
-        $this->setConfig([
-            'lighthouse.namespaces.models' => [
-                (new ReflectionClass(Car::class))->getNamespaceName(),
-            ],
-        ]);
-
-        $args      = [];
-        $info      = Mockery::mock(ResolveInfo::class);
-        $context   = Mockery::mock(GraphQLContext::class);
-        $namespace = json_encode(
-            (new ReflectionClass(TestObject::class))->getNamespaceName(),
-            JSON_THROW_ON_ERROR,
-        );
-        $directive = Mockery::mock(Directive::class);
-        $directive->shouldAllowMockingProtectedMethods();
-        $directive->makePartial();
-
-        $directive->hydrate(
-            Parser::directive('@stream'),
-            Parser::fieldDefinition("test: String @namespace(stream: {$namespace})"),
-        );
-
-        // Unknown
-        self::assertNull($directive->getResolverRelation('Car', 'unknown'));
-
-        // Known
-        $resolver = $directive->getResolverRelation('Car', 'engine');
-
-        self::assertNotNull($resolver);
-        self::assertDatabaseQueryEquals(
-            [
-                'query'    => <<<'SQL'
-                    select
-                        *
-                    from
-                        "car_engines"
-                    where
-                        "car_engines"."foreignKey" = ?
-                        and "car_engines"."foreignKey" is not null
-                        and "installed" = ?
-                    SQL
-                ,
-                'bindings' => [
-                    Car::Id,
-                    1,
-                ],
-            ],
-            $resolver(
-                new Car([
-                    'localKey' => Car::Id,
-                ]),
-                $args,
-                $context,
-                $info,
-            ),
-        );
-
-        // Wrong model
-        $resolver = $directive->getResolverRelation('Car', 'engine');
-
-        self::assertNotNull($resolver);
-        self::assertDatabaseQueryEquals(
-            [
-                'query'    => <<<'SQL'
-                    select
-                        *
-                    from
-                        "car_engines"
-                    where
-                        "installed" = ?
-                        and 0 = 1
-                    SQL
-                ,
-                'bindings' => [
-                    1,
-                ],
-            ],
-            $resolver(
-                new CarEngine([
-                    'localKey' => Car::Id,
-                ]),
-                $args,
-                $context,
-                $info,
-            ),
-        );
-    }
-
-    public function testGetResolverQuery(): void {
-        // Prepare
-        $this->setConfig([
-            'lighthouse.namespaces.queries' => [
-                (new ReflectionClass(Query::class))->getNamespaceName(),
-            ],
-            'lighthouse.namespaces.types'   => [
-                (new ReflectionClass(CustomType::class))->getNamespaceName(),
-            ],
-        ]);
-
-        $directive = Mockery::mock(Directive::class, new WithProperties(), PropertiesMock::class);
-        $directive->shouldAllowMockingProtectedMethods();
-        $directive->makePartial();
-        $directive
-            ->shouldUseProperty('provider')
-            ->value(
-                $this->app()->make(ProvidesResolver::class),
-            );
-
-        $directive->hydrate(
-            Parser::directive('@stream'),
-            Parser::fieldDefinition('test: String'),
-        );
-
-        // Test
-        self::assertEquals(
-            [Query::class, '__invoke'],
-            $directive->getResolverQuery('Query', 'query'),
-        );
-        self::assertEquals(
-            [Field::class, '__invoke'],
-            $directive->getResolverQuery('CustomType', 'field'),
-        );
-    }
-
-    public function testGetResolverModel(): void {
-        // Prepare
-        $this->setConfig([
-            'lighthouse.namespaces.models' => [
-                (new ReflectionClass(Car::class))->getNamespaceName(),
-            ],
-        ]);
-
-        $root      = null;
-        $args      = [];
-        $info      = Mockery::mock(ResolveInfo::class);
-        $context   = Mockery::mock(GraphQLContext::class);
-        $namespace = json_encode(
-            (new ReflectionClass(TestObject::class))->getNamespaceName(),
-            JSON_THROW_ON_ERROR,
-        );
-        $directive = Mockery::mock(Directive::class);
-        $directive->shouldAllowMockingProtectedMethods();
-        $directive->makePartial();
-        $directive
-            ->shouldReceive('name')
-            ->atLeast()
-            ->once()
-            ->andReturn('stream');
-
-        $directive->hydrate(
-            Parser::directive('@stream'),
-            Parser::fieldDefinition("test: String @namespace(stream: {$namespace})"),
-        );
-
-        // Test
-        self::assertEquals(
-            TestObject::class,
-            ($directive->getResolverModel('TestObject'))($root, $args, $context, $info)->getModel()::class,
-        );
-        self::assertEquals(
-            TestObject::class,
-            ($directive->getResolverModel(TestObject::class))($root, $args, $context, $info)->getModel()::class,
-        );
-        self::assertEquals(
-            Car::class,
-            ($directive->getResolverModel('Car'))($root, $args, $context, $info)->getModel()::class,
-        );
-        self::assertEquals(
-            Car::class,
-            ($directive->getResolverModel(Car::class))($root, $args, $context, $info)->getModel()::class,
-        );
-    }
-
-    public function testGetResolverClass(): void {
-        // Prepare
-        $namespace = json_encode(__NAMESPACE__, JSON_THROW_ON_ERROR);
-        $directive = Mockery::mock(Directive::class);
-        $directive->shouldAllowMockingProtectedMethods();
-        $directive->makePartial();
-        $directive
-            ->shouldReceive('name')
-            ->atLeast()
-            ->once()
-            ->andReturn('stream');
-
-        $directive->hydrate(
-            Parser::directive('@stream'),
-            Parser::fieldDefinition("test: String @namespace(stream: {$namespace})"),
-        );
-
-        // Test
-        self::assertEquals(
-            [self::class, '__invoke'],
-            $directive->getResolverClass('DirectiveTest'),
-        );
-        self::assertEquals(
-            [stdClass::class, '__invoke'],
-            $directive->getResolverClass(stdClass::class),
-        );
-        self::assertEquals(
-            [stdClass::class, 'method'],
-            $directive->getResolverClass(stdClass::class.'@method'),
-        );
     }
 
     /**
@@ -1132,6 +814,35 @@ final class DirectiveTest extends TestCase {
         self::assertEquals($expected, $directive->getArgKey($manipulator, $source));
     }
 
+    /**
+     * @param Closure(ContainerResolver): ?Resolver $expected
+     */
+    #[DataProvider('dataProviderGetArgResolver')]
+    public function testGetArgResolver(
+        Closure $expected,
+        DirectiveNode $directiveNode,
+    ): void {
+        $container = self::createStub(ContainerResolver::class);
+        $directive = new class(
+            $container,
+            self::createStub(PackageConfig::class),
+            self::createStub(BuilderInfoDetector::class),
+            self::createStub(StreamFactory::class),
+            self::createStub(StreamType::class),
+            self::createStub(ProvidesResolver::class),
+            self::createStub(ManipulatorFactory::class),
+        ) extends Directive {
+            #[Override]
+            public function getArgResolver(): ?Resolver {
+                return parent::getArgResolver();
+            }
+        };
+
+        $directive->hydrate($directiveNode, Parser::fieldDefinition('field: [Model!]!'));
+
+        self::assertEquals($expected($container), $directive->getArgResolver());
+    }
+
     public function testResolveField(): void {
         $this->setConfig([
             'lighthouse.namespaces.models' => [
@@ -1151,12 +862,15 @@ final class DirectiveTest extends TestCase {
             GRAPHQL,
         );
 
-        $type  = $this->getGraphQLSchema()->getQueryType();
-        $field = $type?->findField('field');
+        $type     = $this->getGraphQLSchema()->getQueryType();
+        $field    = $type?->findField('field');
+        $instance = $field->astNode->directives[0] ?? null;
 
         self::assertNotNull($type);
         self::assertNotNull($field);
         self::assertNotNull($field->astNode);
+        self::assertInstanceOf(DirectiveNode::class, $instance);
+        self::assertSame('stream', $instance->name->value);
 
         $info                  = Mockery::mock(ResolveInfo::class);
         $info->path            = ['field'];
@@ -1171,7 +885,6 @@ final class DirectiveTest extends TestCase {
         $args      = $info->argumentSet->toArray();
         $value     = Mockery::mock(FieldValue::class);
         $context   = Mockery::mock(GraphQLContext::class);
-        $builder   = Mockery::mock(EloquentBuilder::class);
         $directive = Mockery::mock(Directive::class, new WithProperties(), PropertiesMock::class);
         $directive->shouldAllowMockingProtectedMethods();
         $directive->makePartial();
@@ -1190,17 +903,8 @@ final class DirectiveTest extends TestCase {
             ->value(
                 $this->app()->make(StreamType::class),
             );
-        $directive
-            ->shouldReceive('getResolver')
-            ->once()
-            ->andReturn(
-                static fn () => $builder,
-            );
 
-        $directive->hydrate(
-            Parser::directive('@stream'),
-            $field->astNode,
-        );
+        $directive->hydrate($instance, $field->astNode);
 
         $stream = $directive->resolveField($value)($root, $args, $context, $info)->stream;
         $helper = new class() extends Stream {
@@ -1261,7 +965,7 @@ final class DirectiveTest extends TestCase {
         self::assertInstanceOf(Stream::class, $stream);
         self::assertSame('carKey', $helper->getInternalKey($stream));
         self::assertSame(10, $helper->getInternalLimit($stream));
-        self::assertSame($builder, $helper->getInternalBuilder($stream));
+        self::assertInstanceOf(EloquentBuilder::class, $helper->getInternalBuilder($stream));
         self::assertEquals(
             new StreamOffset('field', 0, null),
             $helper->getInternalOffset($stream),
@@ -1297,7 +1001,7 @@ final class DirectiveTest extends TestCase {
                 Mockery::mock(StreamOffset::class),
             );
         $directive
-            ->shouldReceive('getResolver')
+            ->shouldReceive('getArgResolver')
             ->once()
             ->andReturn(null);
 
@@ -1345,10 +1049,26 @@ final class DirectiveTest extends TestCase {
                 Mockery::mock(StreamOffset::class),
             );
         $directive
-            ->shouldReceive('getResolver')
+            ->shouldReceive('getArgResolver')
             ->once()
             ->andReturn(
-                static fn () => new stdClass(),
+                new class() extends Resolver {
+                    public ?string $type {
+                        get {
+                            return stdClass::class;
+                        }
+                    }
+
+                    #[Override]
+                    public function __invoke(
+                        mixed $root,
+                        array $args,
+                        GraphQLContext $context,
+                        ResolveInfo $info,
+                    ): object {
+                        return new stdClass();
+                    }
+                },
             );
         $directive
             ->shouldReceive('getBuilder')
@@ -1750,76 +1470,178 @@ final class DirectiveTest extends TestCase {
     }
 
     /**
+     * @return array<string, array{non-empty-string, non-empty-string, Closure(static): void|null}>
+     */
+    public static function dataProviderManipulateFieldDefinition(): array {
+        return [
+            'Explicit.WithoutArguments'           => [
+                'Explicit.WithoutArguments.expected.graphql',
+                'Explicit.WithoutArguments.schema.graphql',
+                null,
+            ],
+            'Explicit.WithArguments'              => [
+                'Explicit.WithArguments.expected.graphql',
+                'Explicit.WithArguments.schema.graphql',
+                null,
+            ],
+            'Explicit.WithDirectives'             => [
+                'Explicit.WithDirectives.expected.graphql',
+                'Explicit.WithDirectives.schema.graphql',
+                null,
+            ],
+            'Explicit.WithDeprecations'           => [
+                'Explicit.WithDeprecations.expected.graphql',
+                'Explicit.WithDeprecations.schema.graphql',
+                null,
+            ],
+            'Explicit.WithDefaults'               => [
+                'Explicit.WithDefaults.expected.graphql',
+                'Explicit.WithDefaults.schema.graphql',
+                null,
+            ],
+            'Explicit.NotSearchable'              => [
+                'Explicit.NotSearchable.expected.graphql',
+                'Explicit.NotSearchable.schema.graphql',
+                null,
+            ],
+            'Explicit.NotSortable'                => [
+                'Explicit.NotSortable.expected.graphql',
+                'Explicit.NotSortable.schema.graphql',
+                null,
+            ],
+            'Explicit.Interfaces'                 => [
+                'Explicit.Interfaces.expected.graphql',
+                'Explicit.Interfaces.schema.graphql',
+                null,
+            ],
+            'Explicit.Settings'                   => [
+                'Explicit.Settings.expected.graphql',
+                'Explicit.Settings.schema.graphql',
+                static function (TestCase $test): void {
+                    $test->setConfiguration(PackageConfig::class, static function (Config $config): void {
+                        $config->stream->search->name   = 'streamWhere';
+                        $config->stream->sort->name     = 'streamOrder';
+                        $config->stream->offset->name   = 'streamOffset';
+                        $config->stream->limit->name    = 'streamLimit';
+                        $config->stream->limit->default = 123;
+                        $config->stream->limit->max     = 1000;
+                    });
+                },
+            ],
+            'Implicit.Root.Model'                 => [
+                'Implicit.Root.Model.expected.graphql',
+                'Implicit.Root.Model.schema.graphql',
+                static function (TestCase $test): void {
+                    $test->setConfig([
+                        'lighthouse.namespaces.models' => [
+                            (new ReflectionClass(Car::class))->getNamespaceName(),
+                        ],
+                    ]);
+                },
+            ],
+            'Implicit.Root.ModelExplicit'         => [
+                'Implicit.Root.ModelExplicit.expected.graphql',
+                'Implicit.Root.ModelExplicit.schema.graphql',
+                null,
+            ],
+            'Implicit.Root.Resolver'              => [
+                'Implicit.Root.Resolver.expected.graphql',
+                'Implicit.Root.Resolver.schema.graphql',
+                static function (TestCase $test): void {
+                    $test->setConfig([
+                        'lighthouse.namespaces.queries' => [
+                            (new ReflectionClass(Field::class))->getNamespaceName(),
+                        ],
+                    ]);
+                },
+            ],
+            'Implicit.Type.ModelRelation'         => [
+                'Implicit.Type.ModelRelation.expected.graphql',
+                'Implicit.Type.ModelRelation.schema.graphql',
+                static function (TestCase $test): void {
+                    $test->setConfig([
+                        'lighthouse.namespaces.models' => [
+                            (new ReflectionClass(Car::class))->getNamespaceName(),
+                        ],
+                    ]);
+                },
+            ],
+            'Implicit.Type.ModelRelationExplicit' => [
+                'Implicit.Type.ModelRelationExplicit.expected.graphql',
+                'Implicit.Type.ModelRelationExplicit.schema.graphql',
+                null,
+            ],
+            'Implicit.Type.Resolver'              => [
+                'Implicit.Type.Resolver.expected.graphql',
+                'Implicit.Type.Resolver.schema.graphql',
+                static function (TestCase $test): void {
+                    $test->setConfig([
+                        'lighthouse.namespaces.types' => [
+                            (new ReflectionClass(CustomType::class))->getNamespaceName(),
+                        ],
+                    ]);
+                },
+            ],
+        ];
+    }
+
+    /**
      * @return array<string, array{
      *      Exception|BuilderInfo|null,
-     *      Closure(AstManipulator): (ObjectFieldSource|InterfaceFieldSource),
-     *      Closure():mixed|array{string, string}|null,
-     *      ?string,
+     *      Closure(AstManipulator): (ObjectFieldSource|InterfaceFieldSource|ObjectFieldArgumentSource|InterfaceFieldArgumentSource),
+     *      ?Resolver,
+     *      ?bool,
      *      }>
      */
     public static function dataProviderGetBuilderInfo(): array {
-        $class   = new DirectiveTest_Model();
-        $factory = static function (AstManipulator $manipulator): ObjectFieldSource {
+        $fieldFactory = static function (AstManipulator $manipulator): ObjectFieldSource {
             return (new ObjectSource($manipulator, new ObjectType(['name' => 'ObjectA', 'fields' => []])))
                 ->getField(
                     Parser::fieldDefinition('test: String'),
                 );
         };
+        $argFactory   = static function (AstManipulator $manipulator) use ($fieldFactory): ObjectFieldArgumentSource {
+            return $fieldFactory($manipulator)->getArgument(
+                Parser::inputValueDefinition('arg: String'),
+            );
+        };
 
         return [
-            'null'                        => [
+            'field: null'                => [
                 null,
-                $factory,
+                $fieldFactory,
                 null,
-                null,
-            ],
-            'Closure(): mixed'            => [
-                null,
-                $factory,
-                static function (): mixed {
-                    return null;
-                },
                 null,
             ],
-            'Closure(): class'            => [
+            'field: supported builder'   => [
                 BuilderInfo::create(EloquentBuilder::class),
-                $factory,
-                static function (): EloquentBuilder {
-                    throw new Exception('Should not be called.');
-                },
-                EloquentBuilder::class,
+                $fieldFactory,
+                new DirectiveTest_Resolver(EloquentBuilder::class),
+                true,
             ],
-            'Closure(): union'            => [
-                null,
-                $factory,
-                static function () use ($class): stdClass|self {
-                    return $class->union();
-                },
-                null,
+            'field: unsupported builder' => [
+                new BuilderUnsupported('type ObjectA { test }', EloquentBuilder::class),
+                $fieldFactory,
+                new DirectiveTest_Resolver(EloquentBuilder::class),
+                false,
             ],
-            'array(Unknown, method)'      => [
+            'arg: null'                  => [
                 null,
-                $factory,
-                ['Unknown', 'method'],
+                $argFactory,
+                null,
                 null,
             ],
-            'array(Class, unknownMethod)' => [
-                null,
-                $factory,
-                [stdClass::class, 'unknownMethod'],
-                null,
-            ],
-            'array(Class, method: union)' => [
-                null,
-                $factory,
-                [$class::class, 'union'],
-                null,
-            ],
-            'array(Class, method)'        => [
+            'arg: supported builder'     => [
                 BuilderInfo::create(EloquentBuilder::class),
-                $factory,
-                [$class::class, 'method'],
-                EloquentBuilder::class,
+                $argFactory,
+                new DirectiveTest_Resolver(EloquentBuilder::class),
+                true,
+            ],
+            'arg: unsupported builder'   => [
+                new BuilderUnsupported('type ObjectA { test(arg) }', EloquentBuilder::class),
+                $argFactory,
+                new DirectiveTest_Resolver(EloquentBuilder::class),
+                false,
             ],
         ];
     }
@@ -1827,86 +1649,72 @@ final class DirectiveTest extends TestCase {
     /**
      * @return array<string, array{
      *      Exception|BuilderInfo|null,
-     *      Closure(AstManipulator): (ObjectFieldSource|InterfaceFieldSource),
-     *      Closure():mixed|array{string, string}|null,
-     *      ?string,
+     *      Closure(AstManipulator): (ObjectFieldSource|InterfaceFieldSource|ObjectFieldArgumentSource|InterfaceFieldArgumentSource),
+     *      ?Resolver,
+     *      ?bool,
      *      }>
      */
     public static function dataProviderGetBuilderInfoScoutBuilder(): array {
-        $factory = static function (AstManipulator $manipulator): ObjectFieldSource {
+        $fieldFactory = static function (AstManipulator $manipulator): ObjectFieldSource {
             return (new ObjectSource($manipulator, new ObjectType(['name' => 'ObjectA', 'fields' => []])))
                 ->getField(
                     Parser::fieldDefinition('test(search: String! @search): String'),
                 );
         };
+        $argFactory   = static function (AstManipulator $manipulator) use ($fieldFactory): ObjectFieldArgumentSource {
+            return $fieldFactory($manipulator)->getArgument(
+                Parser::inputValueDefinition('arg: String'),
+            );
+        };
 
         return [
-            '@search/Eloquent: array(Class, method)' => [
+            'field: null'                => [
+                null,
+                $fieldFactory,
+                null,
+                null,
+            ],
+            'field: supported builder'   => [
                 BuilderInfo::create(ScoutBuilder::class),
-                $factory,
-                [DirectiveTest_Model::class, 'method'],
-                ScoutBuilder::class,
+                $fieldFactory,
+                new DirectiveTest_Resolver(EloquentBuilder::class),
+                true,
             ],
-            '@search: Closure(): class'              => [
+            'field: unsupported builder' => [
+                new BuilderUnsupported('type ObjectA { test }', ScoutBuilder::class),
+                $fieldFactory,
+                new DirectiveTest_Resolver(EloquentBuilder::class),
+                false,
+            ],
+            'field: not eloquent'        => [
                 null,
-                $factory,
-                static function (): QueryBuilder {
-                    throw new Exception('Should not be called.');
-                },
+                $fieldFactory,
+                new DirectiveTest_Resolver(stdClass::class),
                 null,
             ],
-        ];
-    }
-
-    /**
-     * @return array<string, array{
-     *      array{method: string, args: array<array-key, mixed>}|null,
-     *      string,
-     *      }>
-     */
-    public static function dataProviderGetResolverExplicit(): array {
-        return [
-            'empty'    => [
-                [
-                    'method' => 'getResolverQuery',
-                    'args'   => [
-                        'Car',
-                        'test',
-                    ],
-                ],
-                '{}',
-            ],
-            'builder'  => [
-                [
-                    'method' => 'getResolverClass',
-                    'args'   => [
-                        'BuilderClass',
-                    ],
-                ],
-                '{builder: "BuilderClass"}',
-            ],
-            'model'    => [
-                [
-                    'method' => 'getResolverModel',
-                    'args'   => [
-                        'ModelClass',
-                    ],
-                ],
-                '{model: "ModelClass"}',
-            ],
-            'relation' => [
-                [
-                    'method' => 'getResolverRelation',
-                    'args'   => [
-                        'Car',
-                        'engine',
-                    ],
-                ],
-                '{relation: "engine"}',
-            ],
-            'multiple' => [
+            'arg: null'                  => [
                 null,
-                '{relation: "engine", model: "ModelClass"}',
+                $argFactory,
+                null,
+                null,
+            ],
+            'arg: supported builder'     => [
+                BuilderInfo::create(ScoutBuilder::class),
+                $argFactory,
+                new DirectiveTest_Resolver(EloquentBuilder::class),
+                true,
+            ],
+            'arg: unsupported builder'   => [
+                new BuilderUnsupported('type ObjectA { test(arg) }', ScoutBuilder::class),
+                $argFactory,
+                new DirectiveTest_Resolver(EloquentBuilder::class),
+                false,
+            ],
+            'arg: not eloquent'          => [
+                null,
+                $argFactory,
+                new DirectiveTest_Resolver(stdClass::class),
+                null,
             ],
         ];
     }
@@ -1999,6 +1807,59 @@ final class DirectiveTest extends TestCase {
             ],
         ];
     }
+
+    /**
+     * @return array<string, array{Closure(ContainerResolver): ?Resolver, DirectiveNode}>
+     */
+    public static function dataProviderGetArgResolver(): array {
+        $model    = json_encode(DirectiveTest_Model::class, JSON_THROW_ON_ERROR);
+        $resolver = json_encode(DirectiveTest_Callable::class, JSON_THROW_ON_ERROR);
+
+        return [
+            'null'               => [
+                static fn () => null,
+                Parser::directive('@stream'),
+            ],
+            'empty'              => [
+                static fn () => null,
+                Parser::directive('@stream(resolver: [])'),
+            ],
+            'multiple'           => [
+                static fn () => null,
+                Parser::directive('@stream(resolver: {model: {model: Model}, resolver: {class: Method}})'),
+            ],
+            'model'              => [
+                static fn () => new Model(DirectiveTest_Model::class),
+                Parser::directive("@stream(resolver: {model: {model: {$model}}})"),
+            ],
+            'relation'           => [
+                static fn () => new ModelRelation(DirectiveTest_Model::class, 'field'),
+                Parser::directive("@stream(resolver: {relation: {model: {$model}}})"),
+            ],
+            'relation (renamed)' => [
+                static fn () => new ModelRelation(DirectiveTest_Model::class, 'renamed'),
+                Parser::directive("@stream(resolver: {relation: {model: {$model}, relation: \"renamed\"}})"),
+            ],
+            'resolver'           => [
+                static function (ContainerResolver $container) {
+                    return new Method($container, DirectiveTest_Callable::class, '__invoke');
+                },
+                Parser::directive("@stream(resolver: {resolver: {class: {$resolver}}})"),
+            ],
+            'resolver (method)'  => [
+                static function (ContainerResolver $container) {
+                    return new Method($container, DirectiveTest_Callable::class, 'method');
+                },
+                Parser::directive("@stream(resolver: {resolver: {class: {$resolver}, method: \"method\"}})"),
+            ],
+            'resolver (unknown)' => [
+                static function (ContainerResolver $container) {
+                    return new Method($container, DirectiveTest_Callable::class, 'unknown');
+                },
+                Parser::directive("@stream(resolver: {resolver: {class: {$resolver}, method: \"unknown\"}})"),
+            ],
+        ];
+    }
     //</editor-fold>
 }
 
@@ -2042,15 +1903,46 @@ class DirectiveTest_Encrypter implements StringEncrypter {
  * @internal
  * @noinspection PhpMultipleClassesDeclarationsInOneFile
  */
-class DirectiveTest_Model {
-    /**
-     * @return EloquentBuilder<EloquentModel>
-     */
-    public function method(): EloquentBuilder {
-        throw new Exception('Should not be called.');
+class DirectiveTest_Model extends EloquentModel {
+    // empty
+}
+
+/**
+ * @internal
+ * @noinspection PhpMultipleClassesDeclarationsInOneFile
+ */
+class DirectiveTest_Callable {
+    public function __invoke(): ?stdClass {
+        return null;
     }
 
-    public function union(): stdClass|DirectiveTest {
-        throw new Exception('Should not be called.');
+    public function method(): ?stdClass {
+        return null;
+    }
+}
+
+/**
+ * @internal
+ * @noinspection PhpMultipleClassesDeclarationsInOneFile
+ */
+class DirectiveTest_Resolver extends Resolver {
+    public function __construct(
+        /**
+         * @var ?class-string
+         */
+        public ?string $type,
+        public ?object $value = null,
+    ) {
+        // empty
+    }
+
+    #[Override]
+    public function __invoke(
+        mixed $root,
+        array $args,
+        GraphQLContext $context,
+        ResolveInfo $info,
+    ): ?object {
+        return $this->value;
     }
 }

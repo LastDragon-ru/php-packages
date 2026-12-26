@@ -1,0 +1,21 @@
+type Query {
+    field(
+        a: _ @deprecated @searchBy,
+        b: _ @deprecated @sortBy
+        c: _ = 123
+        @deprecated
+        @streamLimit(
+            default: 123
+            max: 123
+        )
+        d: _ @deprecated @streamOffset
+    ): [Model]
+    @stream(
+        limit:    15
+        resolver: {model: {model: "LastDragon_ru\\LaraASP\\GraphQL\\Package\\Models\\Car"}}
+    )
+}
+
+type Model {
+    id: ID!
+}

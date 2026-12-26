@@ -1,0 +1,7 @@
+type Query {
+    field(search: String! @search): [TestObject] @stream
+}
+
+type TestObject {
+    id: ID!
+}

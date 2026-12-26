@@ -1,0 +1,11 @@
+type Query {
+    car: Car @all
+}
+
+type Car @model(class: "LastDragon_ru\\LaraASP\\GraphQL\\Package\\Models\\Car") {
+    engines: [Model] @stream(searchable: false, sortable: false)
+}
+
+type Model {
+    id: ID!
+}

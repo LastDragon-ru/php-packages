@@ -1,0 +1,46 @@
+type Query implements InterfaceA & InterfaceB & InterfaceC & InterfaceD {
+    fieldWithArguments(argument: String): [Model] @stream(
+        resolver: {model: {model: "LastDragon_ru\\LaraASP\\GraphQL\\Package\\Models\\Car"}}
+    )
+
+    fieldWithDirectives(
+        a: _ @searchBy,
+        b: _ @sortBy
+        c: _ @streamLimit
+        d: _ @streamOffset
+    ): [Model] @stream(
+        resolver: {model: {model: "LastDragon_ru\\LaraASP\\GraphQL\\Package\\Models\\Car"}}
+    )
+
+    fieldNotSearchable: [Model] @stream(
+        searchable: false
+        resolver:   {model: {model: "LastDragon_ru\\LaraASP\\GraphQL\\Package\\Models\\Car"}}
+    )
+}
+
+type Model {
+    id: ID!
+}
+
+interface InterfaceA {
+    fieldWithArguments(argument: String): [Model]
+}
+
+interface InterfaceB implements InterfaceC {
+    fieldNotSearchable: [Model]
+    fieldWithDirectives(
+        a: TypeDoesntMatter,
+    ): [Model]
+}
+
+interface InterfaceC {
+    fieldWithDirectives(
+        a: TypeDoesntMatter,
+    ): [Model]
+}
+
+interface InterfaceD implements InterfaceC {
+    fieldWithDirectives(
+        a: TypeDoesntMatter,
+    ): [Model]
+}

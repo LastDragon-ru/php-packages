@@ -29,8 +29,10 @@ type A {
     resolver: Int! @field(resolver: "\\LastDragon_ru\\LaraASP\\GraphQL\\SearchBy\\Directives\\DirectiveTest__Resolver")
     stream: [A!]! @stream(
         sortable: false
-        builder: {
-            model: "LastDragon_ru\\LaraASP\\GraphQL\\Package\\Data\\Models\\TestObject"
+        resolver: {
+            model: {
+                model: "LastDragon_ru\\LaraASP\\GraphQL\\Package\\Data\\Models\\TestObject"
+            }
         }
     )
     renamedObject: B @rename(attribute: "internal")
@@ -68,8 +70,10 @@ interface C {
     resolver: Int! @field(resolver: "\\LastDragon_ru\\LaraASP\\GraphQL\\SearchBy\\Directives\\DirectiveTest__Resolver")
     stream: [A!]! @stream(
         sortable: false
-        builder: {
-            model: "LastDragon_ru\\LaraASP\\GraphQL\\Package\\Data\\Models\\TestObject"
+        resolver: {
+            model: {
+                model: "LastDragon_ru\\LaraASP\\GraphQL\\Package\\Data\\Models\\TestObject"
+            }
         }
     )
     renamedObject: B @rename(attribute: "internal")

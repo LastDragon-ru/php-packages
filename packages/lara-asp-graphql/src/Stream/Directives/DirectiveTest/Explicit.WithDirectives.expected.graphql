@@ -10,6 +10,11 @@ on
     | INPUT_FIELD_DEFINITION
     | SCALAR
 
+directive @searchByOperatorAnyOf
+on
+    | INPUT_FIELD_DEFINITION
+    | SCALAR
+
 directive @searchByOperatorCondition
 on
     | INPUT_FIELD_DEFINITION
@@ -25,6 +30,11 @@ on
     | INPUT_FIELD_DEFINITION
     | SCALAR
 
+directive @searchByOperatorNot
+on
+    | INPUT_FIELD_DEFINITION
+    | SCALAR
+
 """
 Use Input as Sort Conditions for the current Builder.
 """
@@ -33,6 +43,16 @@ on
     | ARGUMENT_DEFINITION
 
 directive @sortByOperatorField
+on
+    | INPUT_FIELD_DEFINITION
+    | SCALAR
+
+directive @sortByOperatorNullsFirst
+on
+    | INPUT_FIELD_DEFINITION
+    | SCALAR
+
+directive @sortByOperatorNullsLast
 on
     | INPUT_FIELD_DEFINITION
     | SCALAR
@@ -57,11 +77,10 @@ directive @stream(
     sortable: Boolean
 
     """
-    Overrides default builder. Useful if the standard detection
-    algorithm doesn't fit/work. By default, the directive will use
-    the field and its type to determine the Builder to query.
+    Overrides default source. Useful if the standard detection
+    algorithm doesn't fit/work.
     """
-    builder: StreamBuilder
+    resolver: StreamResolver
 
     """
     Overrides default limit.
@@ -122,37 +141,49 @@ enum SortByTypeDirection {
 }
 
 """
-Available conditions for `type TestObject` (only one field allowed at a time).
+Available conditions for `type Model` (only one field allowed at a time).
 """
-input SearchByScoutConditionTestObject {
+input SearchByConditionModel {
     """
     Field condition.
     """
-    id: SearchByScoutScalarID
+    id: SearchByScalarID
     @searchByOperatorCondition
 }
 
 """
-Available conditions for `type TestObject` (only one field allowed at a time).
+Available conditions for `type Model` (only one field allowed at a time).
 """
-input SearchByScoutRootTestObject {
+input SearchByRootModel {
     """
     All of the conditions must be true.
     """
-    allOf: [SearchByScoutRootTestObject!]
+    allOf: [SearchByRootModel!]
     @searchByOperatorAllOf
+
+    """
+    Any of the conditions must be true.
+    """
+    anyOf: [SearchByRootModel!]
+    @searchByOperatorAnyOf
 
     """
     Field.
     """
-    field: SearchByScoutConditionTestObject
+    field: SearchByConditionModel
     @searchByOperatorField
+
+    """
+    Not.
+    """
+    not: SearchByRootModel
+    @searchByOperatorNot
 }
 
 """
 Available operators for `scalar ID` (only one operator allowed at a time).
 """
-input SearchByScoutScalarID {
+input SearchByScalarID {
     """
     Equal (`=`).
     """
@@ -161,9 +192,9 @@ input SearchByScoutScalarID {
 }
 
 """
-Sort clause for `type TestObject` (only one field allowed at a time).
+Sort clause for `type Model` (only one field allowed at a time).
 """
-input SortByScoutClauseTestObject {
+input SortByClauseModel {
     """
     Field clause.
     """
@@ -172,44 +203,59 @@ input SortByScoutClauseTestObject {
 }
 
 """
-Sort clause for `type TestObject` (only one field allowed at a time).
+Sort clause for `type Model` (only one field allowed at a time).
 """
-input SortByScoutRootTestObject {
+input SortByRootModel {
     """
     Field.
     """
-    field: SortByScoutClauseTestObject
+    field: SortByClauseModel
     @sortByOperatorField
+
+    """
+    NULLs first
+    """
+    nullsFirst: SortByClauseModel
+    @sortByOperatorNullsFirst
+
+    """
+    NULLs last
+    """
+    nullsLast: SortByClauseModel
+    @sortByOperatorNullsLast
 }
 
 """
-Explicit builder. Only one of fields allowed.
+Explicit resolver. Only one of fields allowed.
 """
-input StreamBuilder {
-    """
-    The reference to a function that provides a Builder instance.
-    """
-    builder: String
+input StreamResolver {
+    model: StreamResolverModel
+    relation: StreamResolverModelRelation
+    resolver: StreamResolverResolver
+}
 
+input StreamResolverModel {
     """
     The class name of the model to query.
     """
-    model: String
+    model: String!
+}
+
+input StreamResolverModelRelation {
+    """
+    The class name of the model to query.
+    """
+    model: String!
 
     """
-    The relation name to query.
+    By default, match with the field name.
     """
     relation: String
 }
 
-interface InterfaceA {
-    fieldWithSearch(
-        search: String!
-        where: SearchByScoutRootTestObject
-        order: [SortByScoutRootTestObject!]
-        limit: Int!
-        offset: StreamOffset
-    ): TestObjectsStream!
+input StreamResolverResolver {
+    class: String!
+    method: String
 }
 
 """
@@ -225,54 +271,15 @@ scalar StreamOffset
     class: "LastDragon_ru\\LaraASP\\GraphQL\\Stream\\Scalars\\Offset"
 )
 
-type Query
-implements
-    & InterfaceA
-{
-    fieldWithSearch(
-        search: String!
-        @search
-
-        where: SearchByScoutRootTestObject
-        @searchBy
-
-        order: [SortByScoutRootTestObject!]
-        @sortBy
-
-        """
-        Maximum count of items to return. The value must be between `1` and `100`.
-        """
-        limit: Int! = 25
-        @streamLimit
-        @rules(
-            apply: ["integer", "min:1", "max:100"]
-        )
-
-        """
-        The cursor or offset within the stream to start.
-        """
-        offset: StreamOffset
-        @streamOffset
-    ): TestObjectsStream!
-    @stream
-    @validate
-}
-
-type StreamNavigation {
-    current: StreamOffset!
-    next: StreamOffset
-    previous: StreamOffset
-}
-
-type TestObject {
+type Model {
     id: ID!
 }
 
-type TestObjectsStream {
+type ModelsStream {
     """
     Requested items.
     """
-    items: [TestObject!]!
+    items: [Model!]!
 
     """
     Total number of items. Not recommended querying it in each query
@@ -284,4 +291,46 @@ type TestObjectsStream {
     Offsets/Cursors to navigate within the stream.
     """
     navigation: StreamNavigation!
+}
+
+type Query {
+    field(
+        a: SearchByRootModel
+        @searchBy
+
+        b: [SortByRootModel!]
+        @sortBy
+
+        """
+        Maximum count of items to return. The value must be between `1` and `10`.
+        """
+        c: Int! = 10
+        @streamLimit(
+            default: 15
+            max: 10
+        )
+        @rules(
+            apply: ["integer", "min:1", "max:10"]
+        )
+
+        """
+        The cursor or offset within the stream to start.
+        """
+        d: StreamOffset
+        @streamOffset
+    ): ModelsStream!
+    @stream(
+        resolver: {
+            model: {
+                model: "LastDragon_ru\\LaraASP\\GraphQL\\Package\\Models\\Car"
+            }
+        }
+    )
+    @validate
+}
+
+type StreamNavigation {
+    current: StreamOffset!
+    next: StreamOffset
+    previous: StreamOffset
 }

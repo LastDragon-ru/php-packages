@@ -2,6 +2,7 @@
 
 namespace LastDragon_ru\LaraASP\GraphQL\Stream\Exceptions;
 
+use LastDragon_ru\LaraASP\GraphQL\Stream\Directives\Directive;
 use Stringable;
 use Throwable;
 
@@ -14,7 +15,8 @@ class KeyUnknown extends StreamException {
     ) {
         parent::__construct(
             sprintf(
-                'The `key` is unknown for `%s`.',
+                'The `%s` is unknown for `%s`.',
+                Directive::ArgKey,
                 $this->source,
             ),
             $previous,
