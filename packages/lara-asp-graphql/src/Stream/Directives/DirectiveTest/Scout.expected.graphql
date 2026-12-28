@@ -259,6 +259,7 @@ type Query {
                 model: "LastDragon_ru\\LaraASP\\GraphQL\\Package\\Data\\Models\\TestObject"
             }
         }
+        key: "id"
     )
     @validate
 }

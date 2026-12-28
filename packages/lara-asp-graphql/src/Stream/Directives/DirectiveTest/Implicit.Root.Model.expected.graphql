@@ -162,6 +162,7 @@ type Query {
                 model: "LastDragon_ru\\LaraASP\\GraphQL\\Package\\Models\\Car"
             }
         }
+        key: "id"
     )
     @validate
 }

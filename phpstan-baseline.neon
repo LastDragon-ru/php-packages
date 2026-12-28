@@ -1819,7 +1819,7 @@ parameters:
 			path: packages/lara-asp-graphql/src/SortBy/Sorters/QuerySorterTest.php
 
 		-
-			rawMessage: 'Call to protected method getArgKey() of class LastDragon_ru\LaraASP\GraphQL\Stream\Directives\Directive.'
+			rawMessage: 'Call to protected method getDefaultKey() of class LastDragon_ru\LaraASP\GraphQL\Stream\Directives\Directive.'
 			identifier: method.protected
 			count: 1
 			path: packages/lara-asp-graphql/src/Stream/Directives/DirectiveTest.php
