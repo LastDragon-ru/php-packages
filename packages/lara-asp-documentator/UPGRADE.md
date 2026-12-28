@@ -22,7 +22,7 @@ Please also see [changelog](https://github.com/LastDragon-ru/php-packages/releas
 
 ## Legend
 
-| 🤝 | Backward-compatible change. Please note that despite you can ignore it now, but it will be mandatory in the future. |
+| 🤝 | Backward-compatible change. Please note that although you can ignore it now, it will become mandatory in the future. |
 |:--:|:--------------------------------------------------------------------------------------------------------------------|
 
 [//]: # (end: preprocess/aa9fc458898c7c1c)
@@ -39,7 +39,7 @@ Please also see [changelog](https://github.com/LastDragon-ru/php-packages/releas
 
 [//]: # (end: preprocess/af40e93013b9e0a1)
 
-* [ ] The `💀\LastDragon_ru\LaraASP\Documentator\Processor\Contracts\Cast` removed, the [`Format`][code-links/7dce31acb44e597a] must be used instead.
+* [ ] The `💀\LastDragon_ru\LaraASP\Documentator\Processor\Contracts\Cast` was removed, the [`Format`][code-links/7dce31acb44e597a] must be used instead.
 
 # Upgrade from v9
 
@@ -47,7 +47,7 @@ Please also see [changelog](https://github.com/LastDragon-ru/php-packages/releas
   * `💀\LastDragon_ru\LaraASP\Documentator\Processor\Contracts\MetadataResolver`
   * `💀\LastDragon_ru\LaraASP\Documentator\Processor\Contracts\MetadataSerializer`
 
-* [ ] The [`Task`][code-links/405a2082bc21eb5b] split into two new classes that should be used instead
+* [ ] The [`Task`][code-links/405a2082bc21eb5b] was split into two new classes that should be used instead
   * [`FileTask`][code-links/42d900d10c3c5f5c]
   * [`HookTask`][code-links/b3d5664fcbd8bbf1]
 
@@ -55,9 +55,9 @@ Please also see [changelog](https://github.com/LastDragon-ru/php-packages/releas
 
 * [ ] Deprecated `💀\LastDragon_ru\LaraASP\Documentator\Utils\Markdown` removed, please use [`Document`][code-links/ab9a95ccf7b21703] instead.
 
-* [ ] Directories concept was removed to simplify API.
+* [ ] The Directories concept was removed to simplify the API.
 
-* [ ] Completely reworked [`Resolver`][code-links/73efdc4c56c9ba17] simplify API.
+* [ ] Completely reworked [`Resolver`][code-links/73efdc4c56c9ba17] to simplify the API.
 
 * [ ] `💀\LastDragon_ru\LaraASP\Documentator\Processor\Listeners\Console\Listener` reworked and renamed to [`Logger`][code-links/0bb2628489974fd3].
 
@@ -88,9 +88,9 @@ Please also see [changelog](https://github.com/LastDragon-ru/php-packages/releas
   * [`Instruction`][code-links/6312f45bb1f04802]
   * [`Parameters`][code-links/ecd75d864090a13d].
 
-* [ ] Instruction `include:example` not check/run `<example>.run` file anymore. The [`Runner`][code-links/f9077a28b352f84b] should be used/provided instead.
+* [ ] The `include:example` instruction does not check/run the `<example>.run` file anymore. The [`Runner`][code-links/f9077a28b352f84b] should be used/provided instead.
 
-* [ ] `💀\LastDragon_ru\LaraASP\Documentator\Processor\Contracts\Task::__invoke()` should yield a `💀\LastDragon_ru\LaraASP\Documentator\Processor\Contracts\Dependency` instead of file.
+* [ ] `💀\LastDragon_ru\LaraASP\Documentator\Processor\Contracts\Task::__invoke()` should yield a `💀\LastDragon_ru\LaraASP\Documentator\Processor\Contracts\Dependency` instead of a file.
 
 * [ ] `💀\LastDragon_ru\LaraASP\Documentator\Processor\Exceptions\FileDependencyNotFound` replaced by `💀\LastDragon_ru\LaraASP\Documentator\Processor\Exceptions\DependencyNotFound`.
 

@@ -28,7 +28,7 @@ Various useful assertions/extensions for PHPUnit.
 
 > [!NOTE]
 >
-> The package intended to use in dev.
+> The package is intended to be used in development only.
 
 ```shell
 composer require --dev lastdragon-ru/phpunit-extensions
@@ -54,7 +54,7 @@ composer require --dev lastdragon-ru/phpunit-extensions
 
 ## Strict Scalar Compare
 
-By default, PHPUnit compares scalars via `==` operator, so `Assert::assertEquals(1, true)` will pass. The extension adds own [`Comparator`][code-links/90a38a9b706aebb5] to compare scalars via `===` operator.
+By default, PHPUnit compares scalars via `==` operator, so `Assert::assertEquals(1, true)` will pass. The extension adds its own [`Comparator`][code-links/90a38a9b706aebb5] to compare scalars via `===` operator.
 
 To [register extension](https://docs.phpunit.de/en/12.5/extending-phpunit.html#registering-an-extension-from-a-composer-package) update your `phpunit.xml`:
 
@@ -71,7 +71,7 @@ To [register extension](https://docs.phpunit.de/en/12.5/extending-phpunit.html#r
 
 ## Test Requirements
 
-PHPUnit provides several attributes like `\PHPUnit\Framework\Attributes\RequiresPhp` that allow skip the test if the condition doesn't meet. But there is no way to check if the specific composer package is installed or not. The extension fills this gap.
+PHPUnit provides several attributes like `\PHPUnit\Framework\Attributes\RequiresPhp` that allow skipping the test if the condition is not met. But there is no way to check if a specific composer package is installed or not. The extension fills this gap.
 
 To [register extension](https://docs.phpunit.de/en/12.5/extending-phpunit.html#registering-an-extension-from-a-composer-package) update your `phpunit.xml`:
 
@@ -136,7 +136,7 @@ To [register extension](https://docs.phpunit.de/en/12.5/extending-phpunit.html#r
 > You can include all available assertions via `use` [`\LastDragon_ru\PhpUnit\Assertions`][code-links/8ddbbc27bf46e25a] or only needed via individual traits like [`\LastDragon_ru\PhpUnit\Filesystem\Assertions`][code-links/d3222cbf284d2c91].
 
 * [`\LastDragon_ru\PhpUnit\Filesystem\Assertions::assertDirectoryEquals()`][code-links/c6a20e117a6f2c45] - Asserts that Directory equals Directory.
-* [`\LastDragon_ru\PhpUnit\Filesystem\Assertions::assertDirectoryEmpty()`][code-links/faed13c93f9ed240] - Asserts that Directory empty.
+* [`\LastDragon_ru\PhpUnit\Filesystem\Assertions::assertDirectoryEmpty()`][code-links/faed13c93f9ed240] - Asserts that Directory is empty.
 
 # Constraints
 
@@ -161,7 +161,7 @@ to customize comparison logic.
 [//]: # (start: preprocess/882c71f1b5a04671)
 [//]: # (warning: Generated automatically. Do not edit.)
 
-Small helper to load data associated with test.
+Small helper to load data associated with the test.
 
 [//]: # (end: preprocess/882c71f1b5a04671)
 

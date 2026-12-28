@@ -28,7 +28,7 @@ PHPUnit XML / XML Schema assertions.
 
 > [!NOTE]
 >
-> The package intended to use in dev.
+> The package is intended to be used in development only.
 
 ```shell
 composer require --dev lastdragon-ru/phpunit-xml

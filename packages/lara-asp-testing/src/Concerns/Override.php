@@ -20,8 +20,9 @@ use function is_string;
 use function sprintf;
 
 /**
- * Similar to {@see InteractsWithContainer} but will mark test as failed if
- * override was not used while test (that helps to find unused code).
+ * Similar to {@see InteractsWithContainer} but will mark the test as failed
+ * if the override was not used during the test (that helps to find unused
+ * code).
  *
  * @see InteractsWithContainer
  *

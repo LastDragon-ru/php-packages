@@ -27,7 +27,7 @@ use const PREG_UNMATCHED_AS_NULL;
 
 /**
  * Includes contents of the `<target>` file as an example wrapped into
- * ` ```code block``` `. If {@see Runner} bound, it will be called to execute
+ * ` ```code block``` `. If a {@see Runner} is bound, it will be called to execute
  * the example. Its return value will be added right after the code block.
  *
  * By default, the `Runner` return value will be included as ` ```plain text``` `

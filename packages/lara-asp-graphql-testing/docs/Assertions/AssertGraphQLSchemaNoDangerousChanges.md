@@ -1,6 +1,6 @@
 # `assertGraphQLSchemaNoDangerousChanges`
 
-Checks that no dangerous changes in the default internal schema (with all directives).
+Checks that there are no dangerous changes in the default internal schema (with all directives).
 
 [include:example]: ./AssertGraphQLSchemaNoDangerousChangesTest.php
 [//]: # (start: preprocess/afffe5cc30a9637b)

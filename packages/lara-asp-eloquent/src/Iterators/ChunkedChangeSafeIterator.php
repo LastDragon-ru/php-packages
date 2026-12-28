@@ -13,19 +13,19 @@ use function explode;
 use function mb_trim;
 
 /**
- * The iterator that grabs rows by chunk and safe for changing/deleting rows
- * while iteration.
+ * The iterator that grabs rows by chunk and is safe for changing/deleting
+ * rows during iteration.
  *
  * Similar to {@link \Illuminate\Database\Query\Builder::chunkById()} but uses
  * generators instead of {@link \Closure}. Although you can modify/delete the
- * items while iteration there are few important limitations:
+ * items during iteration, there are a few important limitations:
  *
- * - it is not possible to sort rows, they always will be sorted by `column asc`;
- * - the `column` should not be changed while iteration or this may lead to
- *   repeating row in results;
- * - the row inserted while iteration may be skipped if it has `column` with
- *   the value that is lower than the internal pointer, or it was inserted after
- *   the last chunk loaded;
+ * - it is not possible to sort rows, they will always be sorted by `column asc`;
+ * - the `column` should not be changed during iteration, otherwise this may
+ *   lead to repeating rows in the results;
+ * - a row inserted during iteration may be skipped if its `column` value is
+ *   lower than the internal pointer, or it was inserted after the last chunk
+ *   loaded;
  * - queries with UNION are not supported.
  *
  * @see      https://github.com/laravel/framework/issues/35400

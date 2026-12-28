@@ -11,7 +11,7 @@ Generates a table with the required versions of PHP/Laravel/etc in Markdown form
 ## Description
 
 Requirements will be cached into `<cwd>/metadata.json`. You can also use
-this file to specify the required requirements. For example, to include
+this file to specify which requirements are needed. For example, to include
 PHP only:
 
 ```json
@@ -34,7 +34,7 @@ package will be ignored if not listed in `require`):
 }
 ```
 
-Defaults is:
+The defaults are:
 
 ```json
 {
@@ -52,4 +52,4 @@ Defaults is:
 
 ### `cwd?`
 
-working directory (should be a git repository)
+Working directory (should be a git repository)

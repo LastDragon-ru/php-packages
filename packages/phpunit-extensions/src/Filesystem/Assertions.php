@@ -32,7 +32,7 @@ trait Assertions {
     }
 
     /**
-     * Asserts that Directory empty.
+     * Asserts that Directory is empty.
      *
      * @see DirectoryEmpty
      */

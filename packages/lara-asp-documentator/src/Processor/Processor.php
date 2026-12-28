@@ -21,7 +21,7 @@ use LastDragon_ru\Path\FilePath;
 use function array_map;
 
 /**
- * Perform one or more task on the file(s).
+ * Perform one or more tasks on the file(s).
  */
 class Processor {
     protected readonly Tasks $tasks;

@@ -1,6 +1,6 @@
 # `assertGraphQLSchemaValid`
 
-Validates default internal schema (with all directives). Faster than `lighthouse:validate-schema` command because loads only used directives.
+Validates the default internal schema (with all directives). Faster than the `lighthouse:validate-schema` command because it loads only the used directives.
 
 [include:example]: ./AssertGraphQLSchemaValidTest.php
 [//]: # (start: preprocess/991ba34d32d6768f)

@@ -34,6 +34,9 @@ readonly class Options {
          * @see GlobOptions::$matchHidden
          */
         public bool $matchHidden = false,
+        /**
+         * @see GlobOptions::$matchCase
+         */
         public bool $matchCase = true,
     ) {
         // empty

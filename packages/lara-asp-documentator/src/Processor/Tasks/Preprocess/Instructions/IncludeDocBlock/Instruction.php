@@ -20,8 +20,8 @@ use PhpParser\NodeFinder;
 
 /**
  * Includes the docblock of the first PHP class/interface/trait/enum/etc
- * from `<target>` file. Inline tags include as is except `@see`/`@link`
- * which will be replaced to FQCN (if possible). Other tags are ignored.
+ * from `<target>` file. Inline tags are included as is, except `@see`/`@link`,
+ * which will be replaced with FQCN (if possible). Other tags are ignored.
  *
  * @implements InstructionContract<Parameters>
  */

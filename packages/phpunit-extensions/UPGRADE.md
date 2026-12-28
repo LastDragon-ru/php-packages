@@ -22,7 +22,7 @@ Please also see [changelog](https://github.com/LastDragon-ru/php-packages/releas
 
 ## Legend
 
-| 🤝 | Backward-compatible change. Please note that despite you can ignore it now, but it will be mandatory in the future. |
+| 🤝 | Backward-compatible change. Please note that although you can ignore it now, it will become mandatory in the future. |
 |:--:|:--------------------------------------------------------------------------------------------------------------------|
 
 [//]: # (end: preprocess/aa9fc458898c7c1c)
@@ -37,7 +37,7 @@ Please also see [changelog](https://github.com/LastDragon-ru/php-packages/releas
 
 [//]: # (end: preprocess/3f19382f79c2085d)
 
-* [ ] PHPUnit v11 and v12 is not supported anymore. Migrate to the newer version.
+* [ ] PHPUnit v11 and v12 are not supported anymore. Migrate to the newer versions.
 
 * [ ] Extension `💀\LastDragon_ru\PhpUnit\Extensions\StrictScalarCompare\Extension` removed, the [`Extension`][code-links/4ec6b74a682f8155] should be used instead.
 

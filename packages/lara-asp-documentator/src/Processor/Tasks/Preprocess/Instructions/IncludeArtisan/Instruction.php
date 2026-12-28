@@ -21,10 +21,10 @@ use function putenv;
 use function strtr;
 
 /**
- * Executes the `<target>` as Artisan command and returns result.
+ * Executes the `<target>` as an Artisan command and returns the result.
  *
  * Please note that the working directory will not be changed to the file
- * directory (like `include:exec` do). This behavior is close to how Artisan
+ * directory (like `include:exec` does). This behavior is close to how Artisan
  * normally works (I'm also not sure that it is possible to change the current
  * working directory in any robust way when you call Artisan command from code).
  * You can use one of the special variables inside command args instead.

@@ -47,7 +47,7 @@ composer require lastdragon-ru/lara-asp-eloquent
 
 # Iterators
 
-Iterators are similar to `Builder::chunk()` but uses generators instead of `\Closure` that makes code more readable:
+Iterators are similar to `Builder::chunk()` but use generators instead of `\Closure`, which makes the code more readable:
 
 ```php
 $query = \App\Models\User::query();
@@ -63,7 +63,7 @@ foreach ($query->getChunkedIterator() as $user) {
 }
 ```
 
-Iterators also support limit/offset, by default it will try to get them from the Builder, but you can also set them by hand:
+Iterators also support limit/offset. By default, they will be taken from the Builder, but you can also set them by hand:
 
 ```php
 $query = \App\Models\User::query()->offset(10)->limit(20);
@@ -73,19 +73,19 @@ foreach ($query->getChunkedIterator() as $user) {
 }
 
 foreach ($query->getChunkedIterator()->setOffset(0) as $user) {
-    // ...20 items from 0
+    // ... 20 items from 0
 }
 ```
 
-When you use the default [`ChunkedIterator`](./src/Iterators/ChunkedIterator.php) you should not modify/delete the items while iteration or you will get unexpected results (eg missing items). If you need to modify/delete items while iteration you can use [`ChunkedChangeSafeIterator`](./src/Iterators/ChunkedChangeSafeIterator.php) that specially created for this case and unlike standard `chunkById()` it is always safe (please see <https://github.com/laravel/framework/issues/35400> for more details). But there are few limitations:
+When you use the default [`ChunkedIterator`](./src/Iterators/ChunkedIterator.php), do not modify or delete items during iteration, otherwise you will get unexpected results (for example, missing items). If you need to modify or delete items during iteration, you can use [`ChunkedChangeSafeIterator`](./src/Iterators/ChunkedChangeSafeIterator.php), which is specially created for this case and, unlike the standard `chunkById()`, is always safe (please see <https://github.com/laravel/framework/issues/35400> for more details). But there are a few limitations:
 
-* it is not possible to sort rows, they always will be sorted by `column asc`;
-* the `column` should not be changed while iteration or this may lead to repeating row in results;
-* the row inserted while iteration may be skipped if it has `column` with the value that lover than the internal pointer;
-* queries with UNION is not supported;
-* `offset` from Builder will not be used;
+* it is not possible to sort rows, they will always be sorted by `column asc`;
+* the `column` should not be changed during iteration, otherwise this may lead to repeating rows in the results;
+* a row inserted during iteration may be skipped if its `column` value is lower than the internal pointer;
+* queries with UNION are not supported;
+* `offset` from the Builder will not be used;
 
-To create a change safe instance you can use:
+To create a change-safe instance you can use:
 
 ```php
 $query = \App\Models\User::query();
@@ -101,10 +101,10 @@ foreach ($query->getChangeSafeIterator() as $user) {
 
 | Name                                    | Description                                                                                   |
 |-----------------------------------------|-----------------------------------------------------------------------------------------------|
-| `orderByKey(string $direction = 'asc')` | Add an `ORDER BY primary_key` clause to the query.                                            |
+| `orderByKey(SortDirection\|string $direction = 'asc')` | Add an `ORDER BY primary_key` clause to the query.                                           |
 | `orderByKeyDesc()`                      | Alias of `orderByKey('desc')`                                                                 |
 | `getChunkedIterator()`                  | Return [`ChunkedIterator`](./src/Iterators/ChunkedIterator.php) instance.                     |
-| `getChangeSafeIteratorIterator()`       | Return [`ChunkedChangeSafeIterator`](./src/Iterators/ChunkedChangeSafeIterator.php) instance. |
+| `getChangeSafeIterator()`               | Return [`ChunkedChangeSafeIterator`](./src/Iterators/ChunkedChangeSafeIterator.php) instance. |
 
 # Upgrading
 

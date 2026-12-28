@@ -8,7 +8,7 @@ use Illuminate\Support\Collection;
 use Override;
 
 /**
- * After creating the model will have `wasRecentlyCreated = true`, in most
+ * After creating, the model will have `wasRecentlyCreated = true`; in most
  * cases this is unwanted behavior, this trait fixes it.
  *
  * @phpstan-require-extends Factory

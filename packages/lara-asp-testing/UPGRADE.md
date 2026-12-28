@@ -22,7 +22,7 @@ Please also see [changelog](https://github.com/LastDragon-ru/php-packages/releas
 
 ## Legend
 
-| 🤝 | Backward-compatible change. Please note that despite you can ignore it now, but it will be mandatory in the future. |
+| 🤝 | Backward-compatible change. Please note that although you can ignore it now, it will become mandatory in the future. |
 |:--:|:--------------------------------------------------------------------------------------------------------------------|
 
 [//]: # (end: preprocess/aa9fc458898c7c1c)
@@ -41,11 +41,11 @@ Please also see [changelog](https://github.com/LastDragon-ru/php-packages/releas
 
 * [ ] Laravel Scout v10 is not supported anymore. Migrate to the newer version.
 
-* [ ] PHPUnit v11 and v12 is not supported anymore. Migrate to the newer version.
+* [ ] PHPUnit v11 and v12 are not supported anymore. Migrate to the newer versions.
 
 * [ ] Previously deprecated assertions/constraints were removed.
 
-* [ ] Deprecated extension `💀\LastDragon_ru\LaraASP\Testing\Requirements\PhpUnit\Extension` removed, please use [`\LastDragon_ru\PhpUnit\Extensions\Requirements\Extension`][code-links/7e51b51dd292df33] instead
+* [ ] Deprecated extension `💀\LastDragon_ru\LaraASP\Testing\Requirements\PhpUnit\Extension` removed, please use [`\LastDragon_ru\PhpUnit\Extensions\Requirements\Extension`][code-links/7e51b51dd292df33] instead.
 
 * [ ] Deprecated class `💀\LastDragon_ru\LaraASP\Testing\Utils\WithTempFile` removed, the [`TempFile`][code-links/2ed0bfaade389715] should be used instead.
 
@@ -90,7 +90,7 @@ Please also see [changelog](https://github.com/LastDragon-ru/php-packages/releas
 
 [//]: # (end: preprocess/9679e76379216855)
 
-* [ ] Following traits required `app()` method to get access to the Container (#151)
+* [ ] The following traits required the `app()` method to get access to the Container (#151):
   * [`ScheduleAssertions`][code-links/5bf3a6e818e8ec48]
   * [`Override`][code-links/a5e57679c3a947a6]
   * [`WithQueryLog`][code-links/e6637d2e31bd9516]
@@ -115,7 +115,7 @@ Please also see [changelog](https://github.com/LastDragon-ru/php-packages/releas
 
 [//]: # (end: preprocess/2e85dad2b0618274)
 
-* [ ] Replace `CronableAssertions::assertCronableRegistered()` to `ScheduleAssertions::assertScheduled()`.
+* [ ] Replace `CronableAssertions::assertCronableRegistered()` with `ScheduleAssertions::assertScheduled()`.
 
 [//]: # (start: code-links)
 [//]: # (warning: Generated automatically. Do not edit.)

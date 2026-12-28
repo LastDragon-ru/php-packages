@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 use Override;
 
 /**
- * Disable models events during make/create.
+ * Disables model events during make/create.
  *
  * @phpstan-require-extends Factory
  */

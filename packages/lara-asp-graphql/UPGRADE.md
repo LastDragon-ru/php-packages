@@ -22,7 +22,7 @@ Please also see [changelog](https://github.com/LastDragon-ru/php-packages/releas
 
 ## Legend
 
-| 🤝 | Backward-compatible change. Please note that despite you can ignore it now, but it will be mandatory in the future. |
+| 🤝 | Backward-compatible change. Please note that although you can ignore it now, it will become mandatory in the future. |
 |:--:|:--------------------------------------------------------------------------------------------------------------------|
 
 [//]: # (end: preprocess/aa9fc458898c7c1c)
@@ -31,7 +31,7 @@ Please also see [changelog](https://github.com/LastDragon-ru/php-packages/releas
 
 > [!TIP]
 >
-> Maybe a good idea to add test (at least) with [`Assertions::assertGraphQLSchemaEquals()`][code-links/2b084802cce4981b] assertion before the upgrade 🤗
+> Maybe a good idea to add a test (at least) with [`Assertions::assertGraphQLSchemaEquals()`][code-links/2b084802cce4981b] assertion before the upgrade 🤗
 
 # Upgrade from v10
 
@@ -66,13 +66,13 @@ Please also see [changelog](https://github.com/LastDragon-ru/php-packages/releas
 
 * [ ] If you are still using `💀\LastDragon_ru\LaraASP\GraphQL\Builder\Property`, use [`Field`][code-links/2cd9d43238896ed8] instead.
 
-* [ ] Directive `@searchByOperators` removed, the `@searchByExtendOperators` should be used instead.
+* [ ] Directive `@searchByOperators` removed, the `@searchByExtendOperators` should be used instead of it.
 
-* [ ] Directive `@searchByOperatorRelation` removed, the `@searchByOperatorRelationship` should be used instead.
+* [ ] Directive `@searchByOperatorRelation` removed, the `@searchByOperatorRelationship` should be used instead of it.
 
-* [ ] `@searchBy`/`@sortBy` doesn't provide implementations to restore old v5 query syntax anymore (without `field` in the root type).
+* [ ] `@searchBy`/`@sortBy` do not provide implementations to restore the old v5 query syntax anymore (without `field` in the root type).
 
-* [ ] Deprecated enums fields are removed (`SortByTypeDirection { asc, desc }`, `SearchByTypeFlag { yes }`, `SortByTypeFlag { yes }`).
+* [ ] Deprecated enum fields are removed (`SortByTypeDirection { asc, desc }`, `SearchByTypeFlag { yes }`, `SortByTypeFlag { yes }`).
 
 # Upgrade from v6
 
@@ -90,11 +90,11 @@ Please also see [changelog](https://github.com/LastDragon-ru/php-packages/releas
 
 * [ ] Package config now uses objects instead of an array, it is recommended to migrate to the new format. 🤝
 
-* [ ] The [`JsonStringType`][code-links/9ad31c571587f0f4] is not implement [`TypeDefinition`][code-links/3c9ddc100b69df14] anymore. To add the scalar into the Schema, you can use `@type`/`@scalar` directive, or create a custom implementation of `TypeDefinition` contract to use with `Builder`/`Manipulator`.
+* [ ] The [`JsonStringType`][code-links/9ad31c571587f0f4] does not implement [`TypeDefinition`][code-links/3c9ddc100b69df14] anymore. To add the scalar into the Schema, you can use the `@type`/`@scalar` directive, or create a custom implementation of the `TypeDefinition` contract to use with `Builder`/`Manipulator`.
 
 ## Tests
 
-* [ ] Following traits required `app()` method to get access to the Container (#151)
+* [ ] The following traits required the `app()` method to get access to the Container (#151)
   * [ ] `💀\LastDragon_ru\LaraASP\GraphQL\Testing\GraphQLAssertion`
 
   ```php
@@ -107,7 +107,7 @@ Please also see [changelog](https://github.com/LastDragon-ru/php-packages/releas
 
 ## API
 
-This section is actual only if you are extending the package. Please review and update (listed the most significant changes only):
+This section is relevant only if you are extending the package. Please review and update your code (only the most significant changes are listed):
 
 * [ ] [`TypeDefinition::getTypeDefinition()`][code-links/ac7acd6cc65a080d] return type changed.
 
@@ -166,7 +166,7 @@ This section is actual only if you are extending the package. Please review and 
 
   If you want to use old query syntax, you need:
 
-  1. Add following bindings into application provider:
+  1. Add the following bindings into the application provider:
 
       ```php
       $this->app->bind(
@@ -186,7 +186,7 @@ This section is actual only if you are extending the package. Please review and 
       @searchByOperatorField
       ```
 
-* [ ] If you define additional operators via `scalar SearchBy*` use `extend scalar SearchBy*` instead (or you will get `TypeDefinitionAlreadyDefined` error).
+* [ ] If you define additional operators via `scalar SearchBy*`, use `extend scalar SearchBy*` instead (or you will get a `TypeDefinitionAlreadyDefined` error).
 
 ## `@sortBy`
 
@@ -196,7 +196,7 @@ This section is actual only if you are extending the package. Please review and 
 
 * [ ] If you are testing generated queries, you need to update `sort_by_*` alias to `lara_asp_graphql__sort_by__*`.
 
-* [ ] If you are overriding Extra operators, you should to add `SortByOperators::Extra` to use new built-in:
+* [ ] If you are overriding Extra operators, you should add `SortByOperators::Extra` to use the new built-in:
 
   ```graphql
   extend scalar SortByOperatorsExtra
@@ -233,7 +233,7 @@ This section is actual only if you are extending the package. Please review and 
 
   If you want to use old query syntax, you need:
 
-  1. Add following bindings into application provider:
+  1. Add the following bindings into the application provider:
 
       ```php
       $this->app->bind(
@@ -255,7 +255,7 @@ This section is actual only if you are extending the package. Please review and 
 
 * [ ] `@sortByOperatorRandom` cannot be added to `FIELD_DEFINITION` anymore.
 
-* [ ] If you define addition operators via `scalar SortBy*` use `extend scalar SortBy*` instead (or you will get `TypeDefinitionAlreadyDefined` error).
+* [ ] If you define additional operators via `scalar SortBy*`, use `extend scalar SortBy*` instead (or you will get a `TypeDefinitionAlreadyDefined` error).
 
 * [ ] Scalars to add operators were renamed
 
@@ -263,9 +263,9 @@ This section is actual only if you are extending the package. Please review and 
 
 ## API
 
-This section is actual only if you are extending the package. Please review and update (listed the most significant changes only):
+This section is relevant only if you are extending the package. Please review and update your code (only the most significant changes are listed):
 
-* [ ] [`\LastDragon_ru\LaraASP\GraphQL\Builder\Contracts\Operator`][code-links/93c5d66b7f26a3ec] must explicitly implement concrete [`Scope`][code-links/3972e727bec7c972] (used to filter available directive-operators, previously was required implicitly).
+* [ ] [`\LastDragon_ru\LaraASP\GraphQL\Builder\Contracts\Operator`][code-links/93c5d66b7f26a3ec] must explicitly implement a concrete [`Scope`][code-links/3972e727bec7c972] (used to filter available directive-operators, previously it was required implicitly).
 
 * [ ] [`Handler`][code-links/69acaf2657f34907]
 
@@ -285,7 +285,7 @@ This section is actual only if you are extending the package. Please review and 
 
 * [ ] [`Manipulator`][code-links/3027be4084984b5a]
 
-  * [ ] `BuilderInfo` removed. To get `BuilderInfo` instance within Operator the [`Context`][code-links/4da92573cf155b67] should be used instead
+  * [ ] `BuilderInfo` removed. To get a `BuilderInfo` instance within an Operator, the [`Context`][code-links/4da92573cf155b67] should be used instead
 
     ```php
     $context->get(LastDragon_ru\LaraASP\GraphQL\Builder\Context\HandlerContextBuilderInfo::class)?->value
@@ -293,7 +293,7 @@ This section is actual only if you are extending the package. Please review and 
 
   * [ ] `getPlaceholderTypeDefinitionNode()` removed => [`AstManipulator::getOriginType()`][code-links/947cddaaef5e3f1b]
 
-  * [ ] `getTypeOperators()`/`getOperator()` removed. To get operators the [`Context`][code-links/4da92573cf155b67] should be used instead
+  * [ ] `getTypeOperators()`/`getOperator()` removed. To get operators, the [`Context`][code-links/4da92573cf155b67] should be used instead
 
     ```php
     $context->get(LastDragon_ru\LaraASP\GraphQL\Builder\Context\HandlerContextOperators::class)?->value

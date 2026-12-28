@@ -16,13 +16,13 @@ use ReflectionProperty;
 use function count;
 
 /**
- * Adds support to mocking object properties.
+ * Adds support for mocking object properties.
  *
  * Limitations/Notes:
  * * Readonly properties should be uninitialized.
  * * Private properties aren't supported.
  * * Property value must be an object.
- * * Property must be used while test.
+ * * Property must be used during the test.
  * * Property can be mocked only once.
  * * Objects without methods will be marked as unused.
  *

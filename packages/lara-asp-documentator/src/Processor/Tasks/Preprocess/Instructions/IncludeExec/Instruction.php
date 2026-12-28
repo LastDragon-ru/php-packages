@@ -13,10 +13,10 @@ use Override;
 use function mb_trim;
 
 /**
- * Executes the `<target>` and returns result.
+ * Executes the `<target>` and returns the result.
  *
  * The working directory is equal to the file directory. If you want to run
- * Artisan command, please check `include:artisan` instruction.
+ * an Artisan command, please check the `include:artisan` instruction.
  *
  * @implements InstructionContract<Parameters>
  */

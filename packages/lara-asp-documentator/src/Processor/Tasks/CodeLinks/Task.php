@@ -35,8 +35,8 @@ use function sort;
 use function str_starts_with;
 
 /**
- * Searches class/method/property/etc names in `inline code` and wrap it into a
- * link to file.
+ * Searches class/method/property/etc names in `inline code` and wraps them
+ * into links to files.
  *
  * It expects that the input directory is a composer project and will use
  * `psr-4` autoload rules to find class files. Classes which are not from the

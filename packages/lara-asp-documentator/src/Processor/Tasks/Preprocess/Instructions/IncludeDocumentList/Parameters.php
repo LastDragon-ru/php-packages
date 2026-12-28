@@ -15,7 +15,7 @@ readonly class Parameters implements InstructionParameters {
          */
         public string $target,
         /**
-         * Blade template. The documents passed in the `$data` ({@see Data})
+         * Blade template. The documents are passed in the `$data` ({@see Data})
          * variable. Also, be careful with leading whitespaces.
          *
          * @see Data
@@ -26,7 +26,7 @@ readonly class Parameters implements InstructionParameters {
          */
         public SortOrder $order = SortOrder::Asc,
         /**
-         * Headings level. Possible values are
+         * Heading level. Possible values are
          *
          * * `null`: `<current level> + 1`
          * * `int`: explicit level (`1-6`)

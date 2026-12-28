@@ -54,7 +54,7 @@ use function var_export;
  */
 #[AsCommand(
     name       : Preprocess::Name,
-    description: 'Perform one or more task on the file.',
+    description: 'Perform one or more tasks on the file.',
 )]
 class Preprocess extends Command {
     public const  string Name              = Package::Name.':preprocess';

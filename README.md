@@ -33,19 +33,19 @@ This package contains useful extensions and mixins for [Eloquent](https://larave
 
 ## [(Laravel) GraphQL Extensions for Lighthouse](<packages/lara-asp-graphql/README.md>)
 
-This package provides highly powerful [`@searchBy`](packages/lara-asp-graphql/docs/Directives/@searchBy.md), [`@sortBy`](packages/lara-asp-graphql/docs/Directives/@sortBy.md), [`@stream`](packages/lara-asp-graphql/docs/Directives/@stream.md) directives for [lighthouse-php](https://lighthouse-php.com/). The [`@searchBy`](packages/lara-asp-graphql/docs/Directives/@searchBy.md) directive provides basic conditions like `=`, `>`, `<`, etc, relations, `not (<condition>)`, enums, and custom operators support. All are strictly typed so you no need to use `Mixed` type anymore. The [`@sortBy`](packages/lara-asp-graphql/docs/Directives/@sortBy.md) is not only about standard sorting by columns but also allows use relations. 😎
+This package provides highly powerful [`@searchBy`](packages/lara-asp-graphql/docs/Directives/@searchBy.md), [`@sortBy`](packages/lara-asp-graphql/docs/Directives/@sortBy.md), [`@stream`](packages/lara-asp-graphql/docs/Directives/@stream.md) directives for [lighthouse-php](https://lighthouse-php.com/). The [`@searchBy`](packages/lara-asp-graphql/docs/Directives/@searchBy.md) directive provides basic conditions like `=`, `>`, `<`, etc, relations, `not (<condition>)`, enums, and custom operators support. All are strictly typed, so you no longer need to use the `Mixed` type. The [`@sortBy`](packages/lara-asp-graphql/docs/Directives/@sortBy.md) is not only about standard sorting by columns, it also allows using relations. 😎
 
 [Read more](<packages/lara-asp-graphql/README.md>).
 
 ## [(Laravel) GraphQL Testing Assertions for Laravel/Lighthouse 🐝](<packages/lara-asp-graphql-testing/README.md>)
 
-Useful assertions for PHPUnit to check printed/exported type/queries and more with [`lastdragon-ru/lara-asp-graphql`](packages/lara-asp-graphql/README.md) package
+Useful assertions for PHPUnit to check printed/exported types/queries and more with the [`lastdragon-ru/lara-asp-graphql`](packages/lara-asp-graphql/README.md) package.
 
 [Read more](<packages/lara-asp-graphql-testing/README.md>).
 
 ## [(Laravel) Intl Formatter](<packages/lara-asp-formatter/README.md>)
 
-This package provides a customizable wrapper around [Intl](https://www.php.net/manual/en/book.intl) formatters to use it inside Laravel application. And also allows defining your own formats.
+This package provides a customizable wrapper around [Intl](https://www.php.net/manual/en/book.intl) formatters to use them inside a Laravel application. It also allows defining your own formats.
 
 [Read more](<packages/lara-asp-formatter/README.md>).
 
@@ -61,25 +61,25 @@ This package improves standard Laravel migrations to add support for raw SQL fil
 
 ## [(Laravel) Symfony Serializer](<packages/lara-asp-serializer/README.md>)
 
-This package provides a customizable wrapper around the [Symfony Serializer Component](https://symfony.com/doc/current/components/serializer.html) to use it inside Laravel application.
+This package provides a customizable wrapper around the [Symfony Serializer Component](https://symfony.com/doc/current/components/serializer.html) to use it inside a Laravel application.
 
 [Read more](<packages/lara-asp-serializer/README.md>).
 
 ## [(Laravel) Testing Helpers 🐝](<packages/lara-asp-testing/README.md>)
 
-This package provides various useful asserts for [PHPUnit](https://phpunit.de/) and better solution for HTTP tests - testing HTTP response has never been so easy! And this not only about `TestResponse` but any PSR response 😎
+This package provides various useful assertions for [PHPUnit](https://phpunit.de/) and a better solution for HTTP tests - testing HTTP responses has never been so easy! And this is not only about `TestResponse`, but any PSR response 😎
 
 [Read more](<packages/lara-asp-testing/README.md>).
 
 ## [Glob](<packages/glob-matcher/README.md>)
 
-Full-featured well-tested glob pattern parser and matcher: basic matching (`?`, `*`), globstar (`**`), extglob (`?(pattern-list)`, `*(pattern-list)`, `+(pattern-list)`, `@(pattern-list)`, `!(pattern-list)`), brace expansion (`{a,b,c}.txt`, `{1..3}.txt`, etc), dotglob, nocasematch, POSIX Named character classes (`[:alnum:]`, etc), POSIX Collating symbols (`[.ch.]`, etc), POSIX Equivalence class expressions (`[=a=]`, etc), and escaping. Everything supported 😎
+Full-featured, well-tested glob pattern parser and matcher: basic matching (`?`, `*`), globstar (`**`), extglob (`?(pattern-list)`, `*(pattern-list)`, `+(pattern-list)`, `@(pattern-list)`, `!(pattern-list)`), brace expansion (`{a,b,c}.txt`, `{1..3}.txt`, etc.), dotglob, nocasematch, POSIX named character classes (`[:alnum:]`, etc.), POSIX collating symbols (`[.ch.]`, etc.), POSIX equivalence class expressions (`[=a=]`, etc.), and escaping. Everything is supported 😎
 
 [Read more](<packages/glob-matcher/README.md>).
 
 ## [GraphQL Printer](<packages/graphql-printer/README.md>)
 
-The package allows you to print GraphQL Schema and Queries in a highly customized way eg you can choose indent size, print only used/wanted/all types, print only one type, print used/wanted/all directives ([it is not possible with standard printer](https://github.com/webonyx/graphql-php/issues/552)) and even check which types/directives are used in the Schema/Query.
+The package allows you to print GraphQL Schema and Queries in a highly customizable way. For example, you can choose the indent size, print only used/wanted/all types, print only one type, print used/wanted/all directives ([it is not possible with the standard printer](https://github.com/webonyx/graphql-php/issues/552)) and even check which types/directives are used in the Schema/Query.
 
 [Read more](<packages/graphql-printer/README.md>).
 
@@ -109,7 +109,7 @@ PHPUnit XML / XML Schema assertions.
 
 ## [Text Parser](<packages/text-parser/README.md>)
 
-There are several tools to generate full-featured parsers even for PHP. They are overkill when you just need to parse something simple. In such cases, you might decide to create your own parser. There are a lot of articles/examples on the web, and actually it is not too difficult as you may think. This is yet another package to simplify writing fast and memory-effective parsers that can parse infinite strings.
+There are several tools to generate full-featured parsers even for PHP. They are overkill when you just need to parse something simple. In such cases, you might decide to create your own parser. There are a lot of articles/examples on the web, and actually it is not too difficult than you might think. This is yet another package to simplify writing fast and memory-efficient parsers that can parse unbounded strings.
 
 [Read more](<packages/text-parser/README.md>).
 

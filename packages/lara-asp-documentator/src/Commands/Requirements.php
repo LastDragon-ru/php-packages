@@ -54,12 +54,12 @@ class Requirements extends Command {
     private const string HEAD = 'HEAD';
 
     public $signature = self::Name.<<<'SIGNATURE'
-        {cwd? : working directory (should be a git repository)}
+        {cwd? : Working directory (should be a git repository)}
     SIGNATURE;
 
     protected $help = <<<'HELP'
         Requirements will be cached into `<cwd>/metadata.json`. You can also use
-        this file to specify the required requirements. For example, to include
+        this file to specify which requirements are needed. For example, to include
         PHP only:
 
         ```json
@@ -82,7 +82,7 @@ class Requirements extends Command {
         }
         ```
 
-        Defaults is:
+        The defaults are:
 
         ```json
         {
