@@ -366,6 +366,7 @@ implements
                 model: "LastDragon_ru\\LaraASP\\GraphQL\\Package\\Models\\Car"
             }
         }
+        key: "id"
     )
     @validate
 
@@ -399,6 +400,7 @@ implements
                 model: "LastDragon_ru\\LaraASP\\GraphQL\\Package\\Models\\Car"
             }
         }
+        key: "id"
     )
     @validate
 
@@ -430,6 +432,7 @@ implements
                 model: "LastDragon_ru\\LaraASP\\GraphQL\\Package\\Models\\Car"
             }
         }
+        key: "id"
     )
     @validate
 }

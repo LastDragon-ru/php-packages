@@ -1071,6 +1071,7 @@ interface C {
                 model: "LastDragon_ru\\LaraASP\\GraphQL\\Package\\Data\\Models\\TestObject"
             }
         }
+        key: "id"
     )
     @validate
 }
@@ -1216,6 +1217,7 @@ type A {
                 model: "LastDragon_ru\\LaraASP\\GraphQL\\Package\\Data\\Models\\TestObject"
             }
         }
+        key: "id"
     )
     @validate
 }

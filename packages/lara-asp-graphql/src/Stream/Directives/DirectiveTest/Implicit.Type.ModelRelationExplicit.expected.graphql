@@ -145,6 +145,7 @@ type Car
                 relation: "engines"
             }
         }
+        key: "id"
     )
     @validate
 }

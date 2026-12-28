@@ -141,6 +141,7 @@ type CustomType {
                 method: "__invoke"
             }
         }
+        key: "id"
     )
     @validate
 }

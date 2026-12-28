@@ -88,7 +88,6 @@ use ReflectionClass;
 use stdClass;
 
 use function array_merge;
-use function count;
 use function is_string;
 use function json_encode;
 
@@ -474,6 +473,67 @@ final class DirectiveTest extends TestCase {
         );
     }
 
+    public function testManipulateFieldDefinitionKeyUnknown(): void {
+        self::expectExceptionObject(new KeyUnknown('type Query { field }'));
+
+        $detector = Mockery::mock(BuilderInfoDetector::class);
+        $detector
+            ->shouldReceive('getFieldBuilderInfo')
+            ->once()
+            ->andReturn(Mockery::mock(BuilderInfo::class));
+
+        $directive = Mockery::mock(Directive::class, new WithProperties(), PropertiesMock::class);
+        $directive->shouldAllowMockingProtectedMethods();
+        $directive->makePartial();
+        $directive
+            ->shouldUseProperty('config')
+            ->value(
+                $this->app()->make(PackageConfig::class),
+            );
+        $directive
+            ->shouldUseProperty('detector')
+            ->value($detector);
+        $directive
+            ->shouldUseProperty('streamType')
+            ->value(
+                $this->app()->make(StreamType::class),
+            );
+        $directive
+            ->shouldUseProperty('manipulatorFactory')
+            ->value(
+                $this->app()->make(ManipulatorFactory::class),
+            );
+        $directive
+            ->shouldReceive('getArgResolver')
+            ->once()
+            ->andReturn(self::createStub(Resolver::class));
+        $directive
+            ->shouldReceive('getArgKey')
+            ->once()
+            ->andReturn(null);
+        $directive
+            ->shouldReceive('getDefaultKey')
+            ->once()
+            ->andReturn(null);
+
+        $this->override(Directive::class, $directive);
+
+        $directives = $this->app()->make(DirectiveLocator::class);
+        $directives->setResolved('stream', Directive::class);
+
+        $this->useGraphQLSchema(
+            <<<'GRAPHQL'
+            type Query {
+                field: [Test] @stream(searchable: false, sortable: false)
+            }
+
+            type Test {
+                id: ID!
+            }
+            GRAPHQL,
+        );
+    }
+
     /**
      * @param Closure(AstManipulator): (ObjectFieldSource|InterfaceFieldSource|ObjectFieldArgumentSource|InterfaceFieldArgumentSource) $sourceFactory
      */
@@ -779,9 +839,9 @@ final class DirectiveTest extends TestCase {
     /**
      * @param Closure(AstManipulator): (ObjectFieldSource|InterfaceFieldSource) $sourceFactory
      */
-    #[DataProvider('dataProviderGetArgKey')]
-    public function testGetArgKey(
-        Exception|string $expected,
+    #[DataProvider('dataProviderGetDefaultKey')]
+    public function testGetDefaultKey(
+        ?string $expected,
         string $schema,
         DirectiveNode $directiveNode,
         Closure $sourceFactory,
@@ -797,21 +857,9 @@ final class DirectiveTest extends TestCase {
 
         $directive->hydrate($directiveNode, $field);
 
-        if (count($directiveNode->arguments) === 0) {
-            $directive
-                ->shouldUseProperty('streamType')
-                ->value(
-                    $this->app()->make(StreamType::class),
-                );
-        }
-
-        if ($expected instanceof Exception) {
-            self::expectExceptionObject($expected);
-        }
-
         $this->useGraphQLSchema($schema);
 
-        self::assertEquals($expected, $directive->getArgKey($manipulator, $source));
+        self::assertEquals($expected, $directive->getDefaultKey($manipulator, $source));
     }
 
     /**
@@ -897,11 +945,6 @@ final class DirectiveTest extends TestCase {
             ->shouldUseProperty('streamFactory')
             ->value(
                 $this->app()->make(StreamFactory::class),
-            );
-        $directive
-            ->shouldUseProperty('streamType')
-            ->value(
-                $this->app()->make(StreamType::class),
             );
 
         $directive->hydrate($instance, $field->astNode);
@@ -1528,6 +1571,11 @@ final class DirectiveTest extends TestCase {
                     });
                 },
             ],
+            'Explicit.Key'                        => [
+                'Explicit.Key.expected.graphql',
+                'Explicit.Key.schema.graphql',
+                null,
+            ],
             'Implicit.Root.Model'                 => [
                 'Implicit.Root.Model.expected.graphql',
                 'Implicit.Root.Model.schema.graphql',
@@ -1721,14 +1769,14 @@ final class DirectiveTest extends TestCase {
 
     /**
      * @return array<string, array{
-     *      Exception|string,
+     *      ?string,
      *      string,
      *      DirectiveNode,
      *      Closure(AstManipulator): (ObjectFieldSource|InterfaceFieldSource)
      *      }>
      */
-    public static function dataProviderGetArgKey(): array {
-        $schema  = <<<'GRAPHQL'
+    public static function dataProviderGetDefaultKey(): array {
+        $schema = <<<'GRAPHQL'
             type ObjectA {
                 id: ID!
             }
@@ -1741,27 +1789,9 @@ final class DirectiveTest extends TestCase {
                 id: ID! @rename(attribute: "renamed")
             }
             GRAPHQL;
-        $factory = static function (AstManipulator $manipulator): ObjectFieldSource {
-            return (new ObjectSource($manipulator, new ObjectType(['name' => 'ObjectA', 'fields' => []])))
-                ->getField(
-                    Parser::fieldDefinition('test: String'),
-                );
-        };
 
         return [
-            'Explicit'           => [
-                'explicitKey',
-                $schema,
-                Parser::directive('@stream(key: "explicitKey")'),
-                $factory,
-            ],
-            'Explicit (invalid)' => [
-                new KeyUnknown('type ObjectA { test }'),
-                $schema,
-                Parser::directive('@stream(key: "")'),
-                $factory,
-            ],
-            'Implicit'           => [
+            'Implicit'     => [
                 'id',
                 $schema,
                 Parser::directive('@stream'),
@@ -1772,8 +1802,8 @@ final class DirectiveTest extends TestCase {
                         );
                 },
             ],
-            'Invalid type'       => [
-                new KeyUnknown('type ObjectA { test }'),
+            'Invalid type' => [
+                null,
                 $schema,
                 Parser::directive('@stream'),
                 static function (AstManipulator $manipulator): ObjectFieldSource {
@@ -1783,18 +1813,7 @@ final class DirectiveTest extends TestCase {
                         );
                 },
             ],
-            'Converted'          => [
-                'id',
-                $schema,
-                Parser::directive('@stream'),
-                static function (AstManipulator $manipulator): ObjectFieldSource {
-                    return (new ObjectSource($manipulator, new ObjectType(['name' => 'ObjectB', 'fields' => []])))
-                        ->getField(
-                            Parser::fieldDefinition('test: ObjectAsStream'),
-                        );
-                },
-            ],
-            '@rename'            => [
+            '@rename'      => [
                 'renamed',
                 $schema,
                 Parser::directive('@stream'),

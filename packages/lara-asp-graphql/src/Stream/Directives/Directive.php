@@ -337,7 +337,21 @@ class Directive extends BaseDirective implements FieldResolver, FieldManipulator
         );
 
         // Key? (required)
-        $this->getArgKey($manipulator, $source);
+        $key = $this->getArgKey();
+
+        if ($key === null) {
+            $key = $this->getDefaultKey($manipulator, $source);
+
+            $this->addArgument(
+                $manipulator,
+                self::ArgKey,
+                $key,
+            );
+        }
+
+        if ($key === null) {
+            throw new KeyUnknown($source);
+        }
     }
 
     /**
@@ -492,7 +506,7 @@ class Directive extends BaseDirective implements FieldResolver, FieldManipulator
             }
 
             // Stream
-            $key    = $this->getArgKey($manipulator, $source);
+            $key    = $this->getArgKey() ?? 'id';
             $limit  = $this->getFieldValue(StreamLimitDirective::class, $manipulator, $source, $info, $args);
             $stream = $this->streamFactory->create($builder, $key, $limit, $offset);
             $stream = new StreamValue($stream);
@@ -571,50 +585,15 @@ class Directive extends BaseDirective implements FieldResolver, FieldManipulator
 
     // <editor-fold desc="Arguments">
     // =========================================================================
-    protected function getArgKey(
-        AstManipulator $manipulator,
-        ObjectFieldSource|InterfaceFieldSource $source,
-    ): string {
-        // Explicit?
+    /**
+     * @return ?non-empty-string
+     */
+    protected function getArgKey(): ?string {
         $key = $this->directiveArgValue(self::ArgKey);
+        $key = is_string($key) && $key !== ''
+            ? $key
+            : null;
 
-        if ($key !== null) {
-            if (!is_string($key) || $key === '') {
-                throw new KeyUnknown($source);
-            }
-
-            return $key;
-        }
-
-        // Search for field with `ID!` type
-        $type  = $this->streamType->getOriginalTypeName($source->getTypeName());
-        $type  = $manipulator->getTypeDefinition($type);
-        $field = null;
-
-        if (
-            $type instanceof HasFieldsType
-            || $type instanceof InterfaceTypeDefinitionNode
-            || $type instanceof ObjectTypeDefinitionNode
-        ) {
-            $field = $manipulator->findField($type, static function (mixed $field) use ($manipulator): bool {
-                return !$manipulator->isList($field)
-                    && !$manipulator->isNullable($field)
-                    && $manipulator->getTypeName($field) === Type::ID;
-            });
-        }
-
-        // Key
-        if ($field !== null) {
-            $rename = $manipulator->getDirective($field, RenameDirective::class);
-            $key    = $rename?->attributeArgValue() ?? $manipulator->getName($field);
-        }
-
-        // Found?
-        if ($key === null) {
-            throw new KeyUnknown($source);
-        }
-
-        // Return
         return $key;
     }
 
@@ -721,6 +700,47 @@ class Directive extends BaseDirective implements FieldResolver, FieldManipulator
 
     // <editor-fold desc="Defaults">
     // =========================================================================
+    /**
+     * @return ?non-empty-string
+     */
+    protected function getDefaultKey(
+        AstManipulator $manipulator,
+        ObjectFieldSource|InterfaceFieldSource $source,
+    ): ?string {
+        // Search for field with `ID!` type
+        $type  = $source->getTypeName();
+        $type  = $manipulator->getTypeDefinition($type);
+        $field = null;
+
+        if (
+            $type instanceof HasFieldsType
+            || $type instanceof InterfaceTypeDefinitionNode
+            || $type instanceof ObjectTypeDefinitionNode
+        ) {
+            $field = $manipulator->findField($type, static function ($field) use ($manipulator): bool {
+                return !$manipulator->isList($field)
+                    && !$manipulator->isNullable($field)
+                    && $manipulator->getTypeName($field) === Type::ID;
+            });
+        }
+
+        // Key
+        $key = null;
+
+        if ($field !== null) {
+            $rename = $manipulator->getDirective($field, RenameDirective::class);
+            $key    = $rename?->attributeArgValue() ?? $manipulator->getName($field);
+        }
+
+        // Empty?
+        if ($key === '') {
+            $key = null;
+        }
+
+        // Return
+        return $key;
+    }
+
     protected function getDefaultResolver(
         AstManipulator $manipulator,
         ObjectFieldSource|InterfaceFieldSource $source,
