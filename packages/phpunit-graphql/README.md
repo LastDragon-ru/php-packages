@@ -28,7 +28,7 @@ PHPUnit assertions for GraphQL to check printed/exported type/queries.
 
 > [!NOTE]
 >
-> The package intended to use in dev.
+> The package is intended to be used in development only.
 
 ```shell
 composer require --dev lastdragon-ru/phpunit-graphql
@@ -62,7 +62,7 @@ abstract class Usage extends TestCase {
 
 # Laravel/Lighthouse
 
-It is highly recommended to use [`lastdragon-ru/lara-asp-graphql-testing`](../lara-asp-graphql-testing/README.md) package to use assertions within the Laravel/Lighthouse application.
+It is highly recommended to use the [`lastdragon-ru/lara-asp-graphql-testing`](../lara-asp-graphql-testing/README.md) package to use assertions within a Laravel/Lighthouse application.
 
 # Assertions
 

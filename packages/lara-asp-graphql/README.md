@@ -1,6 +1,6 @@
 # (Laravel) GraphQL Extensions for Lighthouse
 
-This package provides highly powerful [`@searchBy`](docs/Directives/@searchBy.md), [`@sortBy`](docs/Directives/@sortBy.md), [`@stream`](docs/Directives/@stream.md) directives for [lighthouse-php](https://lighthouse-php.com/). The [`@searchBy`](docs/Directives/@searchBy.md) directive provides basic conditions like `=`, `>`, `<`, etc, relations, `not (<condition>)`, enums, and custom operators support. All are strictly typed so you no need to use `Mixed` type anymore. The [`@sortBy`](docs/Directives/@sortBy.md) is not only about standard sorting by columns but also allows use relations. 😎
+This package provides highly powerful [`@searchBy`](docs/Directives/@searchBy.md), [`@sortBy`](docs/Directives/@sortBy.md), [`@stream`](docs/Directives/@stream.md) directives for [lighthouse-php](https://lighthouse-php.com/). The [`@searchBy`](docs/Directives/@searchBy.md) directive provides basic conditions like `=`, `>`, `<`, etc, relations, `not (<condition>)`, enums, and custom operators support. All are strictly typed, so you no longer need to use the `Mixed` type. The [`@sortBy`](docs/Directives/@sortBy.md) is not only about standard sorting by columns, it also allows using relations. 😎
 
 [include:artisan]: <lara-asp-documentator:requirements "{$directory}">
 [//]: # (start: preprocess/78cfc4c7c7c55577)
@@ -28,7 +28,8 @@ This package provides highly powerful [`@searchBy`](docs/Directives/@searchBy.md
 |  | `^9.21.0` |   `5.6.0 ⋯ 5.0.0-beta.1`   |
 |  | `^9.0.0` |   `5.0.0-beta.0 ⋯ 0.12.0`   |
 |  | `^8.22.1` |   `3.0.0 ⋯ 0.5.0`   |
-|  Lighthouse  | `^6.66.0` |   `HEAD ⋯ 11.0.0`   |
+|  Lighthouse  | `^6.78.2` |  `HEAD`   |
+|  | `^6.66.0` |   `11.2.1 ⋯ 11.0.0`   |
 |  | `^6.54.0` |   `10.3.0 ⋯ 9.0.0`   |
 |  | `^6.36.0` |   `8.1.1 ⋯ 8.0.0`   |
 |  | `^6.5.0` |   `7.2.0 ⋯ 5.0.0-beta.0`   |
@@ -54,7 +55,7 @@ composer require lastdragon-ru/lara-asp-graphql
 
 # Configuration
 
-Config can be used, for example, to customize supported operators for each type. Before this, you need to publish it via the following command, and then you can edit `config/lara-asp-graphql.php`.
+The config can be used, for example, to customize the supported operators for each type. First, you need to publish it via the following command, and then you can edit `config/lara-asp-graphql.php`.
 
 ```shell
 php artisan vendor:publish --provider=LastDragon_ru\\LaraASP\\GraphQL\\PackageProvider --tag=config
@@ -80,7 +81,7 @@ Probably the most powerful directive to provide sort (`order by` conditions) for
 
 ## [`@stream` 🧪](<docs/Directives/@stream.md>)
 
-Unlike the `@paginate` (and similar) directive, the `@stream` provides a uniform way to perform Offset/Limit and Cursor pagination of Eloquent/Query/Scout builders. Filtering and sorting enabled by default via [`@searchBy`](docs/Directives/@searchBy.md) and [`@sortBy`](docs/Directives/@sortBy.md) directives.
+Unlike the `@paginate` (and similar) directive, the `@stream` provides a uniform way to perform Offset/Limit and Cursor pagination of Eloquent/Query/Scout builders. Filtering and sorting are enabled by default via [`@searchBy`](docs/Directives/@searchBy.md) and [`@sortBy`](docs/Directives/@sortBy.md) directives.
 
 [Read more](<docs/Directives/@stream.md>).
 
@@ -96,7 +97,7 @@ Converts scalar into GraphQL Type. Similar to Lighthouse's `@scalar` directive, 
 
 > [!IMPORTANT]
 >
-> You should register the Scalar before use, it can be done via [`AstManipulator`](./src/Utils/AstManipulator.php) (useful while AST manipulation), [`TypeRegistry`](https://lighthouse-php.com/master/digging-deeper/adding-types-programmatically.html#using-the-typeregistry), or as a custom scalar inside the Schema:
+> You should register the Scalar before using it; it can be done via [`AstManipulator`](./src/Utils/AstManipulator.php) (useful during AST manipulation), [`TypeRegistry`](https://lighthouse-php.com/master/digging-deeper/adding-types-programmatically.html#using-the-typeregistry), or as a custom scalar inside the Schema:
 >
 > ```graphql
 > scalar JsonString
@@ -119,35 +120,35 @@ Represents [JSON](https://json.org) string.
 
 # Scout
 
-[Scout](https://laravel.com/docs/scout) is also supported 🤩. You just need to add [`@search`](https://lighthouse-php.com/master/api-reference/directives.html#search) directive to an argument. Please note that available operators depend on [Scout itself](https://laravel.com/docs/scout#where-clauses).
+[Scout](https://laravel.com/docs/scout) is also supported 🤩. You just need to add the [`@search`](https://lighthouse-php.com/master/api-reference/directives.html#search) directive to an argument. Please note that the available operators depend on [Scout itself](https://laravel.com/docs/scout#where-clauses).
 
-Please note that if the [`@search`](https://lighthouse-php.com/master/api-reference/directives.html#search) directive added, the generated query will expect the Scout builder only. So recommended using non-nullable `String!` type to avoid using the Eloquent builder (it will happen if the search argument missed or `null`; see also [lighthouse#2465](https://github.com/nuwave/lighthouse/issues/2465).
+Please note that if the [`@search`](https://lighthouse-php.com/master/api-reference/directives.html#search) directive is added, the generated query will expect the Scout builder only. So it is recommended to use a non-nullable `String!` type to avoid using the Eloquent builder (it will be used if the search argument is missing or `null`; see also [lighthouse#2465](https://github.com/nuwave/lighthouse/issues/2465)).
 
 # Input type auto-generation
 
-The type used with the Builder directives like `@searchBy`/`@sortBy` may be Explicit (when you specify the `input` name `field(where: InputTypeName @searchBy): [Object!]!`) or Implicit (when the `_` used, `field(where: _ @searchBy): [Object!]!`). They are processing a bit differently.
+The type used with the Builder directives like `@searchBy`/`@sortBy` may be Explicit (when you specify the `input` name `field(where: InputTypeName @searchBy): [Object!]!`) or Implicit (when `_` is used, `field(where: _ @searchBy): [Object!]!`). They are processed a bit differently.
 
-For Explicit type, all fields except unions and marked as ignored (if supported by the directive) will be included.
+For the Explicit type, all fields except unions and fields marked as ignored (if supported by the directive) will be included.
 
-For Implicit type, the following rules are applied (in this order; concrete directive may have differences, please check its docs):
+For the Implicit type, the following rules are applied (in this order; a concrete directive may have differences, please check its docs):
 
 * Union? - exclude
 * Has `Operator` of the concrete directive? - include
 * Has `Nuwave\Lighthouse\Support\Contracts\FieldResolver`?
   * Yes
-    * Is `Nuwave\Lighthouse\Schema\Directives\RelationDirective`? - Include if is the `Object` or list of `Object`
-    * Is `Nuwave\Lighthouse\Schema\Directives\RenameDirective`? - Include if allowed, is `scalar`/`enum` (not `Object`), and no arguments
+    * Is `Nuwave\Lighthouse\Schema\Directives\RelationDirective`? - include if it is the `Object` or a list of `Object`
+    * Is `Nuwave\Lighthouse\Schema\Directives\RenameDirective`? - include if allowed, it is `scalar`/`enum` (not `Object`), and it has no arguments
     * Otherwise - exclude
   * No
     * Is `Object` or has arguments - exclude
     * Otherwise - include
 * Ignored (if supported)? - exclude
 
-When converting the field, some of the original directives will be copied into the newly generated field. For the Explicit type, all directives except operators of other directives will be copied. For Implicit type, you can use [`Config::$allowedDirectives`][code-links/2537184413e9d748] setting to control. Be aware of directive locations - the package doesn't perform any checks to ensure that the copied directive allowed on `INPUT_FIELD_DEFINITION`, it just copies it as is.
+When converting a field, some of the original directives will be copied into the newly generated field. For the Explicit type, all directives except operators of other directives will be copied. For the Implicit type, you can use the [`Config::$allowedDirectives`][code-links/2537184413e9d748] setting to control it. Be aware of directive locations - the package doesn't perform any checks to ensure that the copied directive is allowed on `INPUT_FIELD_DEFINITION`, it just copies it as is.
 
 # Builder field/column name
 
-By default `@searchBy`/`@sortBy` will convert nested/related fields into dot string: eg `{user: {name: asc}}` will be converted into `user.name`. You can redefine this behavior by [`BuilderFieldResolver`](./src/Builder/Contracts/BuilderFieldResolver.php):
+By default `@searchBy`/`@sortBy` will convert nested/related fields into a dot string: for example, `{user: {name: asc}}` will be converted into `user.name`. You can redefine this behavior with [`BuilderFieldResolver`](./src/Builder/Contracts/BuilderFieldResolver.php):
 
 ```php
 // AppProvider
@@ -160,7 +161,7 @@ $this->app->bind(
 
 # Builder type detection
 
-Directives like `@searchBy`/`@sortBy` have a unique set of operators and other features for each type of Builder (Eloquent/Scout/etc). Detection of the current Builder works fine for standard Lighthouse directives like `@all`, `@paginated`, `@search`, etc and relies on proper type hints of Relations/Queries/Resolvers. You may get `BuilderUnknown` error if the type hint is missed or the union type is used.
+Directives like `@searchBy`/`@sortBy` have a unique set of operators and other features for each type of Builder (Eloquent/Scout/etc). Detection of the current Builder works fine for standard Lighthouse directives like `@all`, `@paginated`, `@search`, etc and relies on proper type hints of Relations/Queries/Resolvers. You may get a `BuilderUnknown` error if the type hint is missing or a union type is used.
 
 ```php
 <?php declare(strict_types = 1);
@@ -188,7 +189,7 @@ class Comment extends Model {
 }
 ```
 
-If you implement custom directives which internally enhance the Builder (like standard directives do), you may get `BuilderUnknown` error because the proper/expected builder type was not detected. In this case, your directive should implement [`BuilderInfoProvider`](./src/Builder/Contracts/BuilderInfoProvider.php) interface and to specify the builder type explicitly.
+If you implement custom directives which internally enhance the Builder (like standard directives do), you may get a `BuilderUnknown` error because the proper/expected builder type was not detected. In this case, your directive should implement the [`BuilderInfoProvider`](./src/Builder/Contracts/BuilderInfoProvider.php) interface and specify the builder type explicitly.
 
 [include:example]: docs/Examples/BuilderInfoProvider.php
 [//]: # (start: preprocess/6d9a9df4b50af927)
@@ -565,7 +566,7 @@ type User {
 
 # Testing Assertions
 
-There are also a few useful assertions for PHPUnit to check printed/exported type/queries and more, please see the [`lastdragon-ru/lara-asp-graphql-testing`](../lara-asp-graphql-testing/README.md) package.
+There are also a few useful assertions for PHPUnit to check printed/exported types/queries and more; please see the [`lastdragon-ru/lara-asp-graphql-testing`](../lara-asp-graphql-testing/README.md) package.
 
 # Upgrading
 

@@ -28,8 +28,8 @@ use function usort;
 
 /**
  * Returns the list of `*.md` files in the `<target>` directory. Each file
- * must have `# Header` as the first construction. The first paragraph
- * after the Header will be used as a summary.
+ * must have a `# Header` as the first block. The first paragraph
+ * after the header will be used as a summary.
  *
  * @implements InstructionContract<Parameters>
  */

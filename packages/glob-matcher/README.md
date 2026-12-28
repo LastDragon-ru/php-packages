@@ -1,6 +1,6 @@
 # Glob
 
-Full-featured well-tested glob pattern parser and matcher: basic matching (`?`, `*`), globstar (`**`), extglob (`?(pattern-list)`, `*(pattern-list)`, `+(pattern-list)`, `@(pattern-list)`, `!(pattern-list)`), brace expansion (`{a,b,c}.txt`, `{1..3}.txt`, etc), dotglob, nocasematch, POSIX Named character classes (`[:alnum:]`, etc), POSIX Collating symbols (`[.ch.]`, etc), POSIX Equivalence class expressions (`[=a=]`, etc)[^1], and escaping[^2]. Everything supported 😎
+Full-featured, well-tested glob pattern parser and matcher: basic matching (`?`, `*`), globstar (`**`), extglob (`?(pattern-list)`, `*(pattern-list)`, `+(pattern-list)`, `@(pattern-list)`, `!(pattern-list)`), brace expansion (`{a,b,c}.txt`, `{1..3}.txt`, etc.), dotglob, nocasematch, POSIX named character classes (`[:alnum:]`, etc.), POSIX collating symbols (`[.ch.]`, etc.), POSIX equivalence class expressions (`[=a=]`, etc.)[^1], and escaping[^2]. Everything is supported 😎
 
 [^1]: Parsing only, PCRE limitation 🤷‍♂️
 [^2]: Except `/`, see [Constraints](#constraints) for more details.
@@ -208,13 +208,13 @@ readonly class Options {
         public bool $extended = true,
         /**
          * Filenames beginning with a dot are hidden and not matched by default
-         * unless the glob begins with a dot or this option set to `true`.
+         * unless the glob begins with a dot or this option is set to `true`.
          *
          * The same as `dotglob`.
          */
         public bool $matchHidden = false,
         /**
-         * The same as `nocasematch`.
+         * The opposite of `nocasematch`.
          */
         public bool $matchCase = true,
     ) {
@@ -310,19 +310,19 @@ LastDragon_ru\GlobMatcher\BraceExpander\Ast\Nodes\BraceExpansionNode {
 
 # Constraints
 
-We are using PCRE to match and the [`lastdragon-ru/text-parser`](../text-parser/README.md) package to parse glob patterns. Both are limits encoding to `UTF-8` only.
+We are using PCRE to match and the [`lastdragon-ru/text-parser`](../text-parser/README.md) package to parse glob patterns. Both limit the encoding to `UTF-8` only.
 
-Path always checks as is. Unlike bash, there is no special processing of quotes/parentheses inside the pattern.
+The path is always checked as is. Unlike bash, there is no special processing of quotes/parentheses inside the pattern.
 
-Only `/` allowed as a path separator. The `\` used by Windows is not supported (it is used as an escape character).
+Only `/` is allowed as a path separator. The `\` used by Windows is not supported (it is used as an escape character).
 
 The `\` is always used as an escape character, so `[\b]` will be treated as `[b]` (`\` is gone), `[\\b]` should be used instead.
 
-The `/`, `.` and `..` always match explicitly. Thus, the `a/**` will not match `a`, but will `a/`. Also, the `/` cannot be escaped and should not be inside the character class, extended pattern, etc. This means that, e.g. `[a/b]` will be parsed as `[a`, `/`, `b]` and not as characters `a/b`.
+The `/`, `.` and `..` always match explicitly. Thus, `a/**` will not match `a`, but will match `a/`. Also, the `/` cannot be escaped and should not be inside the character class, extended pattern, etc. This means that, e.g., `[a/b]` will be parsed as `[a`, `/`, `b]` and not as characters `a/b`.
 
 # Gratitude
 
-Huge thanks to [micromatch](https://github.com/micromatch/) and especially [picomatch](https://github.com/micromatch/picomatch/) project for a vast set of tests of all features of glob.
+Huge thanks to the [micromatch](https://github.com/micromatch/) and, especially, the [picomatch](https://github.com/micromatch/picomatch/) projects for their vast set of tests of all features of glob.
 
 # Upgrading
 

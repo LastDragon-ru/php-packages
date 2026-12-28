@@ -1,6 +1,6 @@
 # (Laravel) GraphQL Testing Assertions for Laravel/Lighthouse 🐝
 
-Useful assertions for PHPUnit to check printed/exported type/queries and more with [`lastdragon-ru/lara-asp-graphql`](../lara-asp-graphql/README.md) package
+Useful assertions for PHPUnit to check printed/exported types/queries and more with the [`lastdragon-ru/lara-asp-graphql`](../lara-asp-graphql/README.md) package.
 
 [include:artisan]: <lara-asp-documentator:requirements "{$directory}">
 [//]: # (start: preprocess/78cfc4c7c7c55577)
@@ -28,7 +28,7 @@ Useful assertions for PHPUnit to check printed/exported type/queries and more wi
 
 > [!NOTE]
 >
-> The package intended to use in dev.
+> The package is intended to be used in development only.
 
 ```shell
 composer require --dev lastdragon-ru/lara-asp-graphql-testing
@@ -80,19 +80,19 @@ Compares default internal schema (with all directives).
 
 ## [`assertGraphQLSchemaNoBreakingChanges`](<docs/Assertions/AssertGraphQLSchemaNoBreakingChanges.md>)
 
-Checks that no breaking changes in the default internal schema (with all directives).
+Checks that there are no breaking changes in the default internal schema (with all directives).
 
 [Read more](<docs/Assertions/AssertGraphQLSchemaNoBreakingChanges.md>).
 
 ## [`assertGraphQLSchemaNoDangerousChanges`](<docs/Assertions/AssertGraphQLSchemaNoDangerousChanges.md>)
 
-Checks that no dangerous changes in the default internal schema (with all directives).
+Checks that there are no dangerous changes in the default internal schema (with all directives).
 
 [Read more](<docs/Assertions/AssertGraphQLSchemaNoDangerousChanges.md>).
 
 ## [`assertGraphQLSchemaValid`](<docs/Assertions/AssertGraphQLSchemaValid.md>)
 
-Validates default internal schema (with all directives). Faster than `lighthouse:validate-schema` command because loads only used directives.
+Validates the default internal schema (with all directives). Faster than the `lighthouse:validate-schema` command because it loads only the used directives.
 
 [Read more](<docs/Assertions/AssertGraphQLSchemaValid.md>).
 

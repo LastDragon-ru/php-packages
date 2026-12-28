@@ -22,7 +22,7 @@ Please also see [changelog](https://github.com/LastDragon-ru/php-packages/releas
 
 ## Legend
 
-| 🤝 | Backward-compatible change. Please note that despite you can ignore it now, but it will be mandatory in the future. |
+| 🤝 | Backward-compatible change. Please note that although you can ignore it now, it will become mandatory in the future. |
 |:--:|:--------------------------------------------------------------------------------------------------------------------|
 
 [//]: # (end: preprocess/aa9fc458898c7c1c)
@@ -52,7 +52,7 @@ Please also see [changelog](https://github.com/LastDragon-ru/php-packages/releas
 
 # Upgrade from v6
 
-This version is the deep refactoring of the [`Formatter`][code-links/9fbde97537a14196] class to make it simple and allow adding new formats easily. All built-in formats are now instances of [`Format`][code-links/f729e209367a8080] interface. Also, the config now is the [`Config`][code-links/d45c59bc79a55ae4] instance instead of an array, and locale-specific settings were moved into format itself. Please check the updated documentation for more details.
+This version is a deep refactoring of the [`Formatter`][code-links/9fbde97537a14196] class to make it simple and allow adding new formats easily. All built-in formats are now instances of the [`Format`][code-links/f729e209367a8080] interface. Also, the config is now a [`Config`][code-links/d45c59bc79a55ae4] instance instead of an array, and locale-specific settings were moved into the format itself. Please check the updated documentation for more details.
 
 [include:file]: ../../docs/Shared/Upgrade/FromV6.md
 [//]: # (start: preprocess/9679e76379216855)
@@ -78,7 +78,7 @@ This version is the deep refactoring of the [`Formatter`][code-links/9fbde97537a
 
 [//]: # (end: preprocess/2e85dad2b0618274)
 
-* [ ] If you are passing `\IntlDateFormatter::*` constants as `$format` argument for `Formatter::time()`/`Formatter::date()`/`Formatter::datetime()`, add a new custom format(s) which will refer to `\IntlDateFormatter::*` constant(s).
+* [ ] If you are passing `\IntlDateFormatter::*` constants as the `$format` argument for `Formatter::time()`/`Formatter::date()`/`Formatter::datetime()`, add new custom format(s) that will refer to the `\IntlDateFormatter::*` constant(s).
 
 [//]: # (start: code-links)
 [//]: # (warning: Generated automatically. Do not edit.)

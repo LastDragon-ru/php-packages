@@ -19,13 +19,13 @@ readonly class Options {
         public bool $extended = true,
         /**
          * Filenames beginning with a dot are hidden and not matched by default
-         * unless the glob begins with a dot or this option set to `true`.
+         * unless the glob begins with a dot or this option is set to `true`.
          *
          * The same as `dotglob`.
          */
         public bool $matchHidden = false,
         /**
-         * The same as `nocasematch`.
+         * The opposite of `nocasematch`.
          */
         public bool $matchCase = true,
     ) {

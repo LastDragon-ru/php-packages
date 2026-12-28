@@ -1,6 +1,6 @@
 # (Laravel) Testing Helpers 🐝
 
-This package provides various useful asserts for [PHPUnit](https://phpunit.de/) and better solution for HTTP tests - testing HTTP response has never been so easy! And this not only about `TestResponse` but any PSR response 😎
+This package provides various useful assertions for [PHPUnit](https://phpunit.de/) and a better solution for HTTP tests - testing HTTP responses has never been so easy! And this is not only about `TestResponse`, but any PSR response 😎
 
 [include:artisan]: <lara-asp-documentator:requirements "{$directory}">
 [//]: # (start: preprocess/78cfc4c7c7c55577)
@@ -49,7 +49,7 @@ This package provides various useful asserts for [PHPUnit](https://phpunit.de/) 
 
 > [!NOTE]
 >
-> The package intended to use in dev.
+> The package is intended to be used in development only.
 
 ```shell
 composer require --dev lastdragon-ru/lara-asp-testing
@@ -61,9 +61,9 @@ composer require --dev lastdragon-ru/lara-asp-testing
 
 > [!IMPORTANT]
 >
-> By default, package overrides scalar comparator to make it strict! So `assertEquals(true, 1)` is `false`.
+> By default, the package overrides the scalar comparator to make it strict! So `assertEquals(true, 1)` will be `false`.
 
-In the general case, you just need to update `tests/TestCase.php` to include most important things, but you also can include only desired features, please see related traits and extensions below.
+In the general case, you just need to update `tests/TestCase.php` to include the most important things, but you can also include only the desired features; please see the related traits and extensions below.
 
 [include:example]: ./docs/Examples/TestCase.php
 [//]: # (start: preprocess/564b8c0c2927454f)
@@ -98,7 +98,7 @@ abstract class TestCase extends BaseTestCase {
 
 > [!TIP]
 >
-> Should be registered before test, check/use [built-in traits](./src/Concerns).
+> Should be registered before the test; check/use the [built-in traits](./src/Concerns).
 
 ## [`DatabaseQueryComparator`](./src/Comparators/DatabaseQueryComparator.php)
 
@@ -108,7 +108,8 @@ abstract class TestCase extends BaseTestCase {
 
 Compares two [`Query`][code-links/f2055681d6897706].
 
-We are performing following normalization before comparison to be more precise:
+The following normalization is performed before comparison to be more
+precise:
 
 * Renumber `laravel_reserved_*` (it will always start from `0` and will not contain gaps)
 * Format the query by [`doctrine/sql-formatter`](https://github.com/doctrine/sql-formatter) package
@@ -123,11 +124,11 @@ We are performing following normalization before comparison to be more precise:
 
 Compares two Eloquent Models.
 
-The problem is models after creating from the factory and selecting from
+The problem is that models created from the factory and selected from
 the database may have different types for the same properties. For example,
 `factory()->create()` will set `key` as `int`, but `select` will set it to
 `string` and (strict) comparison will fail. This comparator normalizes
-properties types before comparison.
+the property types before comparison.
 
 [//]: # (end: preprocess/b9eae8b36fc2d911)
 
@@ -151,8 +152,9 @@ Allows replacing translation strings for Laravel.
 [//]: # (start: preprocess/c09d2d2405dbd5d3)
 [//]: # (warning: Generated automatically. Do not edit.)
 
-Similar to `\Illuminate\Foundation\Testing\Concerns\InteractsWithContainer` but will mark test as failed if
-override was not used while test (that helps to find unused code).
+Similar to `\Illuminate\Foundation\Testing\Concerns\InteractsWithContainer` but will mark the test as failed
+if the override was not used during the test (that helps to find unused
+code).
 
 [//]: # (end: preprocess/c09d2d2405dbd5d3)
 
@@ -164,7 +166,7 @@ override was not used while test (that helps to find unused code).
 [//]: # (start: preprocess/59039405fcb32123)
 [//]: # (warning: Generated automatically. Do not edit.)
 
-After creating the model will have `wasRecentlyCreated = true`, in most
+After creating, the model will have `wasRecentlyCreated = true`; in most
 cases this is unwanted behavior, this trait fixes it.
 
 [//]: # (end: preprocess/59039405fcb32123)
@@ -175,7 +177,7 @@ cases this is unwanted behavior, this trait fixes it.
 [//]: # (start: preprocess/2a65f210857bd0bb)
 [//]: # (warning: Generated automatically. Do not edit.)
 
-Disable models events during make/create.
+Disables model events during make/create.
 
 [//]: # (end: preprocess/2a65f210857bd0bb)
 
@@ -416,9 +418,9 @@ Process finished with exit code 1
 
 ## Reusing the test code is problematic
 
-In most real applications you have multiple roles (eg `guest`, `user`, `admin`), guards, and policies. Very difficult to test all of them and usually you need create many `testRouteIsNotAvailableForGuest()`, `testRouteIsAvailableForAdminOnly()`, etc with a lot of boilerplate code. Also, often you cannot reuse that (boilerplate) code and must write it again and again. That is really annoying.
+In most real applications, you have multiple roles (eg `guest`, `user`, `admin`), guards, and policies. It's very difficult to test all of them, and usually you need to create many `testRouteIsNotAvailableForGuest()`, `testRouteIsAvailableForAdminOnly()`, etc with a lot of boilerplate code. Also, often you cannot reuse that (boilerplate) code and must write it again and again. That is really annoying.
 
-Resolving this problem is very simple. First, we need to create classes for the required Responses (actually package already provides few most [used responses](./src/Responses/Laravel) 🙄). Let's start with a simple JSON response:
+Resolving this problem is very simple. First, we need to create classes for the required Responses (actually, the package already provides a few of the most [used responses](./src/Responses/Laravel) 🙄). Let's start with a simple JSON response:
 
 ```php
 <?php declare(strict_types = 1);
@@ -439,7 +441,7 @@ class JsonResponse extends Response {
 }
 ```
 
-Next, lets add JSON Validation Error:
+Next, let's add JSON Validation Error:
 
 ```php
 <?php declare(strict_types = 1);
@@ -527,7 +529,7 @@ class IndexControllerTest extends TestCase {
             ->assertJsonStructure([
                 'message',
                 'errors',
-            ]);;
+            ]);
     }
 }
 ```
@@ -536,7 +538,7 @@ Feel the difference 😉
 
 # PSR Response Testing
 
-Internally package uses `PSR-7` so you can test any `Psr\Http\Message\ResponseInterface` 🤩
+Internally, the package uses `PSR-7`, so you can test any `Psr\Http\Message\ResponseInterface` 🤩
 
 ```php
 <?php declare(strict_types = 1);
@@ -564,7 +566,7 @@ class ResponseInterfaceTest extends TestCase {
 
 # Data Providers on steroids
 
-There is another cool feature that allows us to test a lot of use cases without code duplication - the [`CompositeDataProvider`](./src/Providers/CompositeDataProvider.php). It's merging multiple provides into one in the following way:
+There is another cool feature that allows us to test a lot of use cases without code duplication - the [`CompositeDataProvider`](./src/Providers/CompositeDataProvider.php). It merges multiple providers into one in the following way:
 
 ```text
 Providers:
@@ -612,7 +614,8 @@ use LastDragon_ru\LaraASP\Testing\Providers\CompositeDataProvider;
 use LastDragon_ru\LaraASP\Testing\Providers\DataProvider as DataProviderContract;
 use LastDragon_ru\LaraASP\Testing\Providers\ExpectedFinal;
 use LastDragon_ru\LaraASP\Testing\Responses\Laravel\Json\ValidationErrorResponse;
-use PHPUnit\Framework\Attributes\DataProvider;use Tests\TestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
+use Tests\TestCase;
 
 class ExampleTest extends TestCase {
     // <editor-fold desc="Prepare">
@@ -738,7 +741,7 @@ Enjoy 😸
 
 > [!IMPORTANT]
 >
-> Working prototype for [How to mock protected properties? (#1142)](https://github.com/mockery/mockery/issues/1142). Please note that implementation relies on Reflection and internal Mockery methods/properties. Also, PHP supports [Property Hooks](https://www.php.net/manual/en/language.oop5.property-hooks.php) since v8.4 so it highly recommended using them instead of regular properties (when Mockery will [support it](https://github.com/mockery/mockery/issues/1438) of course).
+> Working prototype for [How to mock protected properties? (#1142)](https://github.com/mockery/mockery/issues/1142). Please note that implementation relies on Reflection and internal Mockery methods/properties. Also, PHP supports [Property Hooks](https://www.php.net/manual/en/language.oop5.property-hooks.php) since v8.4, so it is highly recommended to use them instead of regular properties (when Mockery will [support it](https://github.com/mockery/mockery/issues/1438), of course).
 
 [include:docblock]: ./src/Mockery/MockProperties.php ({"summary": false})
 [//]: # (start: preprocess/dac69ae7f0bce03d)
@@ -749,7 +752,7 @@ Limitations/Notes:
 * Readonly properties should be uninitialized.
 * Private properties aren't supported.
 * Property value must be an object.
-* Property must be used while test.
+* Property must be used during the test.
 * Property can be mocked only once.
 * Objects without methods will be marked as unused.
 

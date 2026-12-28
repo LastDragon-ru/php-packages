@@ -13,7 +13,7 @@ use function mb_trim;
 
 #[AsCommand(
     name       : Package::Name.':sql-seeder',
-    description: 'Create a new SQL Seeder class',
+    description: 'Create a new SQL Seeder class.',
     aliases    : [
         'make:sql-seeder',
     ],

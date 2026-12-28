@@ -1,6 +1,6 @@
 # Dev 🐝
 
-Various internal tools and helpers to develop the package itself.
+Various internal tools and helpers used to develop this project itself.
 
 [include:artisan]: <lara-asp-documentator:requirements "{$directory}">
 [//]: # (start: preprocess/78cfc4c7c7c55577)
@@ -28,7 +28,7 @@ Various internal tools and helpers to develop the package itself.
 
 > [!NOTE]
 >
-> The package intended to use in dev.
+> The package is intended to be used in development only.
 
 ```shell
 composer require --dev lastdragon-ru/lara-asp-dev

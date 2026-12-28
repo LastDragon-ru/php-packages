@@ -66,9 +66,9 @@ query {
 
 ## Input type auto-generation
 
-As you can see in the example above you can use the special placeholder `_` instead of real `input`. In this case, `@sortBy` will generate `input` automatically by the actual `type` of the query. Please check the main section of [Input type auto-generation](../../README.md#input-type-auto-generation) to learn more about general conversion rules.
+As you can see in the example above, you can use the special placeholder `_` instead of a real `input`. In this case, `@sortBy` will generate `input` automatically by the actual `type` of the query. Please check the main section of [Input type auto-generation](../../README.md#input-type-auto-generation) to learn more about general conversion rules.
 
-Addition rules for Implicit type:
+Additional rules for the Implicit type:
 
 * The field is a list of `scalar`/`enum`? - exclude
 
@@ -96,7 +96,7 @@ on
 
 ## Operators
 
-The package defines only one's own type. To extend/replace the list of its operators, you can use config and/or add directives to scalar/enum inside the schema. Directives is the recommended way and have priority over the config. Please see [`@searchBy`](@searchBy.md#type-operators) for examples.
+The package defines only its own types. To extend/replace the list of their operators, you can use the config and/or add directives to scalar/enum inside the schema. Directives are the recommended way and have priority over the config. Please see [`@searchBy`](@searchBy.md#type-operators) for examples.
 
 * `SortByOperatorsExtra` / [`Operators::Extra`](../../src/SortBy/Operators.php) - List of additional extra operators for all types. The list is empty by default.
 * `SortByOperatorsDisabled` / [`Operators::Disabled`](../../src/SortBy/Operators.php) - Disabled operators.
@@ -105,7 +105,7 @@ The package defines only one's own type. To extend/replace the list of its opera
 
 ### Order by random
 
-It is also possible to sort records in random order, but it is not enabled by default. To enable it you just need to add [`Random`](../../src/SortBy/Operators/Extra/Random.php)/`@sortByOperatorRandom` operator/directive to `Extra` type:
+It is also possible to sort records in random order, but it is not enabled by default. To enable it, you just need to add the [`Random`](../../src/SortBy/Operators/Extra/Random.php)/`@sortByOperatorRandom` operator/directive to `Extra` type:
 
 ```graphql
 extend scalar SortByOperatorsExtra
@@ -150,9 +150,9 @@ query {
 
 ### NULLs ordering
 
-`NULL`s order different in different databases. Sometimes you may want to change it. There is no default/built-it support in Laravel nor Lighthouse, but you can do it! :) Please note, not all databases have native `NULLS FIRST`/`NULLS LAST` support (eg MySQL and SQL Server doesn't). The additional `ORDER BY` clause with `CASE WHEN` will be used for these databases. It may be slow for big datasets.
+`NULL`s order differently in different databases. Sometimes you may want to change it. There is no default/built-in support in Laravel nor Lighthouse, but you can do it! :) Please note that not all databases have native `NULLS FIRST`/`NULLS LAST` support (MySQL and SQL Server don't). The additional `ORDER BY` clause with `CASE WHEN` will be used for these databases. It may be slow for big datasets.
 
-Default ordering can be changed via config. You may set it for all directions if single value used, in this case NULL always be first/last:
+Default ordering can be changed via config. You may set it for all directions if a single value is used, in this case NULLs will always be first/last:
 
 [include:example]: @sortByConfigNullsSingleValue.php
 [//]: # (start: preprocess/0a3d52d172342702)
@@ -198,7 +198,7 @@ return $config;
 
 [//]: # (end: preprocess/d7692bfa2035b990)
 
-The query is also supported and have highest priority (will override default settings):
+The query is also supported and has the highest priority (it will override the default settings):
 
 ```graphql
 query {

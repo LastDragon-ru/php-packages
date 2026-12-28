@@ -13,10 +13,10 @@ use function count;
  * The iterator that grabs rows by chunk.
  *
  * Similar to {@link \Illuminate\Database\Query\Builder::chunk()} but uses
- * generators instead of {@link \Closure}. Be careful, you should not modify/delete
- * the items while iteration or you will get unexpected results (eg missing
- * items). If you need to modify/delete items while iteration you can use
- * {@link ChunkedChangeSafeIterator}.
+ * generators instead of {@link \Closure}. Be careful: do not modify/delete
+ * the items during iteration, otherwise you will get unexpected results
+ * (for example, missing items). If you need to modify or delete items during
+ * iteration, you can use {@link ChunkedChangeSafeIterator}.
  *
  * @see      ChunkedChangeSafeIterator
  *

@@ -1,6 +1,6 @@
 # `assertGraphQLSchemaNoBreakingChanges`
 
-Checks that no breaking changes in the default internal schema (with all directives).
+Checks that there are no breaking changes in the default internal schema (with all directives).
 
 [include:example]: ./AssertGraphQLSchemaNoBreakingChangesTest.php
 [//]: # (start: preprocess/f6f137ef61ef41f2)

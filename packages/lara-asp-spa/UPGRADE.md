@@ -22,7 +22,7 @@ Please also see [changelog](https://github.com/LastDragon-ru/php-packages/releas
 
 ## Legend
 
-| 🤝 | Backward-compatible change. Please note that despite you can ignore it now, but it will be mandatory in the future. |
+| 🤝 | Backward-compatible change. Please note that although you can ignore it now, it will become mandatory in the future. |
 |:--:|:--------------------------------------------------------------------------------------------------------------------|
 
 [//]: # (end: preprocess/aa9fc458898c7c1c)
@@ -41,7 +41,7 @@ Please also see [changelog](https://github.com/LastDragon-ru/php-packages/releas
 
 # Upgrade from v9
 
-* [ ] Following classes were moved to [`lara-asp-testing`](../lara-asp-testing/README.md) package:
+* [ ] The following classes were moved to the [`lara-asp-testing`](../lara-asp-testing/README.md) package:
 
   * `💀\LastDragon_ru\LaraASP\Spa\Testing\Http\Resources\PaginatedCollection` => [`PaginatedCollection`][code-links/32df9255eaeaa037]
   * `💀\LastDragon_ru\LaraASP\Spa\Testing\Http\Resources\ResourceCollection` => [`ResourceCollection`][code-links/a6cbd3cf46442a70]

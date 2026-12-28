@@ -1,6 +1,6 @@
 # GraphQL Printer
 
-The package allows you to print GraphQL Schema and Queries in a highly customized way eg you can choose indent size, print only used/wanted/all types, print only one type, print used/wanted/all directives ([it is not possible with standard printer](https://github.com/webonyx/graphql-php/issues/552)) and even check which types/directives are used in the Schema/Query.
+The package allows you to print GraphQL Schema and Queries in a highly customizable way. For example, you can choose the indent size, print only used/wanted/all types, print only one type, print used/wanted/all directives ([it is not possible with the standard printer](https://github.com/webonyx/graphql-php/issues/552)) and even check which types/directives are used in the Schema/Query.
 
 [include:artisan]: <lara-asp-documentator:requirements "{$directory}">
 [//]: # (start: preprocess/78cfc4c7c7c55577)
@@ -16,7 +16,8 @@ The package allows you to print GraphQL Schema and Queries in a highly customize
 |  | `^8.2` |   `7.2.0 ⋯ 3.0.0`   |
 |  | `^8.1` |   `6.4.2 ⋯ 3.0.0`   |
 |  | `^8.0` |   `4.6.0 ⋯ 3.0.0`   |
-|  `webonyx/graphql-php`  | `^15.32.3` |   `HEAD ⋯ 11.1.0`   |
+|  `webonyx/graphql-php`  | `^15.53.2` |  `HEAD`   |
+|  | `^15.32.3` |   `11.2.1 ⋯ 11.1.0`   |
 |  | `^15.31.5` |  `11.0.0`   |
 |  | `^15.4.0` |   `10.3.0 ⋯ 4.2.1`   |
 |  | `^15.2.4` |   `4.2.0 ⋯ 4.0.0`   |
@@ -38,7 +39,7 @@ composer require lastdragon-ru/graphql-printer
 
 # Usage
 
-There are two primary methods: `Printer::print()` and `Printer::export()`. The `print()` will print the current type only, meanwhile `export()` will print the current type and all used types/directives:
+There are two primary methods: `Printer::print()` and `Printer::export()`. The `print()` method prints the current type only, whereas the `export()` method prints the current type and all used types/directives:
 
 [include:example]: ./docs/Examples/Usage.php
 [//]: # (start: preprocess/4c2bcd97f5d25b12)
@@ -131,9 +132,9 @@ Please see:
 
 > [!NOTE]
 >
-> By default, built-in/internal type/directives are not printed, if you want/need them, you should allow them by type/directive definitions filters.
+> By default, built-in/internal types and directives are not printed. If you want/need them, you should allow them via the type/directive filters.
 
-The Printer allows filter out types and directives. This may be useful to exclude them from the schema completely. Filtering also works for queries. Please note that types filtering will work only if the schema is known (the schema is required to determine the type of argument nodes). For some AST node types, their type may also be required.
+The Printer allows filtering out types and directives. This may be useful to exclude them from the schema completely. Filtering also works for queries. Please note that type filtering will work only if the schema is known (the schema is required to determine the type of argument nodes). For some AST node types, their type may also be required.
 
 [include:example]: ./docs/Examples/Filtering.php
 [//]: # (start: preprocess/401190a2362b55dc)
@@ -223,11 +224,11 @@ query {
 
 # Laravel/Lighthouse
 
-It is highly recommended to use [`lastdragon-ru/lara-asp-graphql`](../lara-asp-graphql/README.md#printer) package to use the `Printer` within the Laravel/Lighthouse application.
+It is highly recommended to use the [`lastdragon-ru/lara-asp-graphql`](../lara-asp-graphql/README.md#printer) package to use the `Printer` within a Laravel/Lighthouse application.
 
 # Testing Assertions
 
-There are also a few useful assertions for PHPUnit to check printed/exported type/queries, please see the [`lastdragon-ru/phpunit-graphql`](../phpunit-graphql/README.md) package.
+There are also a few useful assertions for PHPUnit to check printed/exported types/queries. Please see the [`lastdragon-ru/phpunit-graphql`](../phpunit-graphql/README.md) package.
 
 # Upgrading
 

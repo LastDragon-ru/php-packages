@@ -19,7 +19,7 @@ on
 
 ## Basic usage
 
-Out of the box directives provides following features:
+Out of the box, the directives provide the following features:
 
 * Strictly typed - you can define supported operators for each Scalar;
 * Eloquent Builder, Query Builder and Custom Builder support;
@@ -27,8 +27,8 @@ Out of the box directives provides following features:
 * Enums support;
 * `not (<condition>)` support;
 * Relations support (Eloquent Builder only);
-* Custom operators support
-* easy to use and safe.
+* Custom operators support;
+* Easy to use and safe.
 
 Let's start:
 
@@ -153,7 +153,7 @@ query {
 
 ## Input type auto-generation
 
-As you can see in the example above you can use the special placeholder `_` instead of real `input`. In this case, `@searchBy` will generate `input` automatically by the actual `type` of the query. Please check the main section of [Input type auto-generation](../../README.md#input-type-auto-generation) to learn more about general conversion rules.
+As you can see in the example above, you can use the special placeholder `_` instead of a real `input`. In this case, `@searchBy` will generate `input` automatically by the actual `type` of the query. Please check the main section of [Input type auto-generation](../../README.md#input-type-auto-generation) to learn more about general conversion rules.
 
 The `@searchByIgnored` can be used as Ignored marker.
 
@@ -181,9 +181,9 @@ on
 
 There are three types of operators:
 
-* Comparison - used to compare column with value(s), eg `{equal: "value"}`, `{lt: 2}`, etc. To add your own you just need to implement [`Operator`](../../src/Builder/Contracts/Operator.php) and add it to type(s);
-* Extra - used to add additional fields, by default package provides few Logical operators which allow you to do eg `anyOf([{equal: "a"}, {equal: "b"}])`. Adding your own is the same: implement [`Operator`](../../src/Builder/Contracts/Operator.php) and add it to `Operators::Extra` type;
-* Object - used to create conditions for fields with type `Object` (`input`/`type`/`interface`) and allow implement any logic eg `whereHas`, `whereDoesntHave`, etc. All the same, but these operators should be explicitly added to the fields/input types, by default the [`Relationship`](../../src/SearchBy/Operators/Complex/Relationship.php) operator will be used:
+* Comparison - used to compare a column with value(s), for example, `{equal: "value"}`, `{lt: 2}`, etc. To add your own you just need to implement [`Operator`](../../src/Builder/Contracts/Operator.php) and add it to type(s);
+* Extra - used to add additional fields, by default the package provides a few logical operators which allow you to do, for example, `anyOf([{equal: "a"}, {equal: "b"}])`. Adding your own is the same: implement [`Operator`](../../src/Builder/Contracts/Operator.php) and add it to `Operators::Extra` type;
+* Object - used to create conditions for fields with type `Object` (`input`/`type`/`interface`) and allows implementing any logic, for example, `whereHas`, `whereDoesntHave`, etc. The same as above, but these operators should be explicitly added to the fields/input types; by default, the [`Relationship`](../../src/SearchBy/Operators/Complex/Relationship.php) operator will be used:
 
     ```graphql
     type Query {
@@ -204,7 +204,7 @@ There are three types of operators:
 
 ## Type Operators
 
-By default, the package provide list of predefined operators for build-in GraphQL and Lighthouse types. To extend/replace the built-in list, you can use config and/or add directives to type/scalar/enum inside the schema. Directives is the recommended way and have priority over the config.
+By default, the package provides a list of predefined operators for built-in GraphQL and Lighthouse types. To extend/replace the built-in list, you can use the config and/or add directives to type/scalar/enum inside the schema. Directives are the recommended way and have priority over the config.
 
 The package also defines a few own types in addition to the standard GraphQL types:
 

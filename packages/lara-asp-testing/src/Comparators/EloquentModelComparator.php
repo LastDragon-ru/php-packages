@@ -13,11 +13,11 @@ use function substr_replace;
 /**
  * Compares two Eloquent Models.
  *
- * The problem is models after creating from the factory and selecting from
+ * The problem is that models created from the factory and selected from
  * the database may have different types for the same properties. For example,
  * `factory()->create()` will set `key` as `int`, but `select` will set it to
  * `string` and (strict) comparison will fail. This comparator normalizes
- * properties types before comparison.
+ * the property types before comparison.
  *
  * @see https://github.com/laravel/ideas/issues/1914
  */

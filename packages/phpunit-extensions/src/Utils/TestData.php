@@ -20,7 +20,7 @@ use const DEBUG_BACKTRACE_IGNORE_ARGS;
 use const DEBUG_BACKTRACE_PROVIDE_OBJECT;
 
 /**
- * Small helper to load data associated with test.
+ * Small helper to load data associated with the test.
  */
 class TestData {
     /**

@@ -1,6 +1,6 @@
 # Text Parser
 
-There are several tools to generate full-featured parsers even for PHP[^1]. They are overkill when you just need to parse something simple. In such cases, you might decide to create your own parser. There are a lot of articles/examples on the web, and actually it is not too difficult as you may think. This is yet another package to simplify writing fast and memory-effective parsers that can parse infinite strings.
+There are several tools to generate full-featured parsers even for PHP[^1]. They are overkill when you just need to parse something simple. In such cases, you might decide to create your own parser. There are a lot of articles/examples on the web, and actually it is not too difficult than you might think. This is yet another package to simplify writing fast and memory-efficient parsers that can parse unbounded strings.
 
 [^1]: <https://en.wikipedia.org/wiki/Comparison_of_parser_generators>
 
@@ -62,12 +62,12 @@ The `(new Calculator())->calculate('2 - (1 + 2) / 3')` is:
 Our mathematical expression will be a string, subject to the following rules:
 
 * numbers (positive integers only)
-* operators (addition `+`, subtraction `-`, multiplication `*`, and division `*`)
+* operators (addition `+`, subtraction `-`, multiplication `*`, and division `/`)
 * sub-expressions inside `(` and `)`
 * space(s) ` ` that can be used as delimiters to increase readability
 * Numbers and sub-expressions should be separated by an operator
 
-We will start from the end, from the complete implementation of the parser, and then I will describe what is going inside it. So
+We will start from the end, from the complete implementation of the parser, and then I will describe what is going on inside it:
 
 [include:example]: ./docs/Calculator/Parser.php
 [//]: # (start: preprocess/c5d50a0ee08674d8)
@@ -293,7 +293,7 @@ LastDragon_ru\TextParser\Docs\Calculator\Ast\Nodes\ExpressionNode {
 
 # Tokenizer
 
-First, we should split the input string into tokens that is happening inside the [`Parser::parse()`][code-links/b84ae5a44e02f512]. The [`Tokenizer`][code-links/680ddd300ebebd55] accept a backed enum(s) and uses their values as delimiters (value can be a single character or a string). According to our rules, we need the following tokens:
+First, we should split the input string into tokens, which happens inside the [`Parser::parse()`][code-links/b84ae5a44e02f512]. The [`Tokenizer`][code-links/680ddd300ebebd55] accepts a backed enum(s) and uses their values as delimiters (a value can be a single character or a string). According to our rules, we need the following tokens:
 
 [include:example]: docs/Calculator/Lexeme.php
 [//]: # (start: preprocess/25f4ad3089ae74a5)
@@ -449,7 +449,7 @@ The `iterator_to_array($tokens)` is:
 
 # Parser
 
-Next, we pass tokens into [`Parser::parseExpression()`][code-links/9110a629f7b2dbe5] where we create the instance of [`TransactionalIterable`][code-links/080b62df2cf20def] and start converting tokens into AST. The [`TransactionalIterable`][code-links/080b62df2cf20def] is very important - it's not only return current/next/previous token and to navigate back and forward, but support transactions to process nested structures (e.g. sub-expressions) and rollback if parsing failed (eg if `)` is missed).
+Next, we pass tokens into [`Parser::parseExpression()`][code-links/9110a629f7b2dbe5] where we create an instance of [`TransactionalIterable`][code-links/080b62df2cf20def] and start converting tokens into AST. The [`TransactionalIterable`][code-links/080b62df2cf20def] is very important - it not only returns the current/next/previous token and allows navigating back and forward, but also supports transactions to process nested structures (e.g. sub-expressions) and roll back if parsing failed (e.g. if `)` is missed).
 
 [include:example]: ./docs/Examples/TransactionalIterable.php
 [//]: # (start: preprocess/b06c2cb28b3533e3)
@@ -558,7 +558,7 @@ LastDragon_ru\TextParser\Tokenizer\Token {
 
 All other methods just create AST nodes and check that the expression is correct. You may notice the [`ExpressionNodeFactory`][code-links/67f9a6d07d654cf5] class, which is a subclass of [`NodeFactory`][code-links/9f54b060f507219d]. In our case, the [`ExpressionNodeFactory`][code-links/67f9a6d07d654cf5] helps to simplify the code, and it also checks that an operator between numbers/expressions (one of our requirements).
 
-In the general case, the main reason of '\LastDragon_ru\TextParser\Ast\NodeFactory' is merging sequence of child nodes (of the same class) into one node. The [`Tokenizer`][code-links/680ddd300ebebd55] may generate a lot of "string" tokens (especially if escaping is supported), but we usually want only one (`abc`) node in AST instead of multiple (`a`, `b`, and `c`) nodes. If you use static analysis tools like PHPStan, the class will guaranties the type safety too.
+In the general case, the main reason for '\LastDragon_ru\TextParser\Ast\NodeFactory' is merging a sequence of child nodes (of the same class) into one node. The [`Tokenizer`][code-links/680ddd300ebebd55] may generate a lot of "string" tokens (especially if escaping is supported), but we usually want only one (`abc`) node in AST instead of multiple (`a`, `b`, and `c`) nodes. If you use static analysis tools like PHPStan, the class will guarantee the type safety too.
 
 [include:example]: ./docs/Examples/NodeFactory.php
 [//]: # (start: preprocess/afca766e69136c71)
@@ -638,7 +638,7 @@ null
 
 # AST
 
-As you can see, our AST for mathematical expressions doesn't have references to parent/next/previous nodes. It makes the parser simple, and reduce memory usage. The [`Cursor`][code-links/9281635e2ef16472] class can be used to navigate the AST in all directions.
+As you can see, our AST for mathematical expressions doesn't have references to parent/next/previous nodes. It makes the parser simple and reduces memory usage. The [`Cursor`][code-links/9281635e2ef16472] class can be used to navigate the AST in all directions.
 
 [include:example]: ./docs/Examples/Cursor.php
 [//]: # (start: preprocess/613e86b97662c891)
@@ -859,19 +859,19 @@ The `iterator_to_array($tokens)` is:
 
 # Limitations
 
-Internally, the package uses `preg_match()` with `u` modifier to split string(s) into tokens because this is probably the faster way in PHP (if you have a better way, please create issue/pr/etc). The con is internal encoding is always `UTF-8`. Thus, if you need to parse strings in other encoding, you must convert them into `UTF-8` before parsing.
+Internally, the package uses `preg_match()` with the `u` modifier to split string(s) into tokens because this is probably the fastest way in PHP (if you have a better way, please create an issue/PR/etc). The con is that the internal encoding is always `UTF-8`. Thus, if you need to parse strings in another encoding, you must convert them into `UTF-8` before parsing.
 
-Multiple tokens that are the same string/character are not supported yet. Moreover, if conflicted, no error will be reported. The priority is undefined.
+Multiple tokens that are the same string/character are not supported yet. Moreover, if they conflict, no error will be reported. The priority is undefined.
 
-The input string potentially may have infinite length. But, [`Token::$offset`][code-links/f66047d5bcf6fb77] has `int` type so its max value is `PHP_INT_MAX`. Also, it may be limited by the size of the [`TransactionalIterable`][code-links/080b62df2cf20def] buffers (actual for nested nodes).
+The input string potentially may have infinite length. But, [`Token::$offset`][code-links/f66047d5bcf6fb77] has `int` type so its max value is `PHP_INT_MAX`. Also, it may be limited by the size of the [`TransactionalIterable`][code-links/080b62df2cf20def] buffers (relevant for nested nodes).
 
 There are no line numbers, only [`Token::$offset`][code-links/f66047d5bcf6fb77] from the beginning of the string. If you need them, you need to add token(s) for EOL and process/calculate within the parser.
 
-There is also no special code to check nested/closed parentheses or throw an error if string cannot be parsed. It also should be done within parser implementation.
+There is also no special code to check unclosed parentheses or to throw an error if the string cannot be parsed. It should also be done within the parser implementation.
 
 # Bonus
 
-For calculate mathematical expressions, we are using [shunting yard algorithm](https://en.wikipedia.org/wiki/Shunting_yard_algorithm) to convert our AST into [Reverse Polish Notation](https://en.wikipedia.org/wiki/Reverse_Polish_notation). Implementation is ever simpler than usual, because `(...)` represented as sub-nodes and no need any special actions, please see the [`Calculator`][code-links/d908d60f571f6934] class.
+To calculate mathematical expressions, we are using the [shunting yard algorithm](https://en.wikipedia.org/wiki/Shunting_yard_algorithm) to convert our AST into [Reverse Polish Notation](https://en.wikipedia.org/wiki/Reverse_Polish_notation). The implementation is even simpler than usual, because `(...)` is represented as sub-nodes and no special actions are needed; please see the [`Calculator`][code-links/d908d60f571f6934] class.
 
 # Upgrading
 

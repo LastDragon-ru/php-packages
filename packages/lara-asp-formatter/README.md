@@ -1,6 +1,6 @@
 # (Laravel) Intl Formatter
 
-This package provides a customizable wrapper around [Intl](https://www.php.net/manual/en/book.intl) formatters to use it inside Laravel application. And also allows defining your own formats.
+This package provides a customizable wrapper around [Intl](https://www.php.net/manual/en/book.intl) formatters to use them inside a Laravel application. It also allows defining your own formats.
 
 [include:artisan]: <lara-asp-documentator:requirements "{$directory}">
 [//]: # (start: preprocess/78cfc4c7c7c55577)
@@ -47,7 +47,7 @@ composer require lastdragon-ru/lara-asp-formatter
 
 # Configuration
 
-Config can be used to customize formats. Before this, you need to publish it via the following command, and then you can edit `config/lara-asp-formatter.php`.
+The config can be used to customize formats. First, you need to publish it via the following command, and then you can edit `config/lara-asp-formatter.php`.
 
 ```shell
 php artisan vendor:publish --provider=LastDragon_ru\\LaraASP\\Formatter\\PackageProvider --tag=config
@@ -99,7 +99,7 @@ The `$locale->decimal(123.454321)` is:
 
 [//]: # (end: preprocess/4c2bcd97f5d25b12)
 
-You can also define separate setting for each locale:
+You can also define separate settings for each locale:
 
 [include:example]: ./docs/Examples/Config.php
 [//]: # (start: preprocess/e30ad70238f2c282)
@@ -165,11 +165,11 @@ You just need to create a class that implements [`Format`][code-links/f729e20936
 > [//]: # (start: preprocess/0015746c2d34336b)
 > [//]: # (warning: Generated automatically. Do not edit.)
 >
-> The instance will be created through container with the following additional
-> arguments:
+> The instance will be created through the container with the following
+> additional arguments:
 >
 > * `$formatter`: [`Formatter`][code-links/9fbde97537a14196] - the current formatter instance (can be used to get locale/timezone).
-> * `$options` (array) - formatter options defined inside app config (may contain `null`s).
+> * `$options` (array) - formatter options defined in the app config (may contain `null`s).
 >
 > [//]: # (end: preprocess/0015746c2d34336b)
 >
@@ -237,7 +237,7 @@ The `app()->make(Formatter::class)->uppercase('string')` is:
 
 ## Currency
 
-By default, the [`Formatter`][code-links/9fbde97537a14196] use locale currency. You can redefine it globally through config, specify for the call, and/or add a macros for another currency.
+By default, the [`Formatter`][code-links/9fbde97537a14196] uses the locale currency. You can redefine it globally through the config, specify it for the call, and/or add macros for another currency.
 
 [include:example]: ./docs/Examples/Currency.php
 [//]: # (start: preprocess/579d73db05700cf0)
@@ -298,7 +298,7 @@ The `$formatter->currency($value, 'EUR')` is:
 
 ## Duration
 
-To format duration you can use built-in Intl formatter, but it doesn't support fraction seconds and have a different format between locales (for example, `12345` seconds is `3:25:45` in `en_US` locale, and `12 345` in `ru_RU`). These reasons make it difficult to use it in real applications. To make `duration()` more useful, the alternative syntax was added and used by default.
+To format a duration you can use the built-in Intl formatter, but it doesn't support fractional seconds and has a different format between locales (for example, `12345` seconds is `3:25:45` in the `en_US` locale, and `12 345` in `ru_RU`). These reasons make it difficult to use in real applications. To make `duration()` more useful, the alternative syntax was added and is used by default.
 
 [include:docblock]: ./src/Formats/Duration/DurationFormat.php ({"summary": false})
 [//]: # (start: preprocess/ef4289839adfe4ca)
@@ -359,7 +359,7 @@ The `$locale->duration(1234543)` is:
 
 [//]: # (end: preprocess/75de7a9481771185)
 
-To use Intl Formatter, you need to change the duration format in the config:
+To use the Intl formatter, you need to change the duration format in the config:
 
 [include:example]: ./docs/Examples/DurationIntl.php
 [//]: # (start: preprocess/1e573cfe77ba6df3)

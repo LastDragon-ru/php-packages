@@ -1,6 +1,6 @@
 # (Laravel) Symfony Serializer
 
-This package provides a customizable wrapper around the [Symfony Serializer Component](https://symfony.com/doc/current/components/serializer.html) to use it inside Laravel application.
+This package provides a customizable wrapper around the [Symfony Serializer Component](https://symfony.com/doc/current/components/serializer.html) to use it inside a Laravel application.
 
 [include:artisan]: <lara-asp-documentator:requirements "{$directory}">
 [//]: # (start: preprocess/78cfc4c7c7c55577)
@@ -102,7 +102,7 @@ LastDragon_ru\LaraASP\Serializer\Docs\Examples\Usage\User {
 
 # Partial deserialization
 
-Sometimes you don't know (or do not want to support) the full structure of the object. In this case you can mark the class as [`Partial`][code-links/52d699d2b40ed389] to allow unserialize only known (wanted) properties:
+Sometimes you don't know (or do not want to support) the full structure of the object. In this case, you can mark the class as [`Partial`][code-links/52d699d2b40ed389] to allow deserializing only the known (wanted) properties:
 
 [include:example]: ./docs/Examples/Partial.php
 [//]: # (start: preprocess/ab12332a02e66fe9)
@@ -149,8 +149,8 @@ LastDragon_ru\LaraASP\Serializer\Docs\Examples\Partial\User {
 
 Out of the box, the package supports only the following objects (see [`Factory`](./src/Factory.php) for more details):
 
-* Any object that implement [`Serializable`](./src/Contracts/Serializable.php) (see [`SerializableNormalizer`](./src/Normalizers/SerializableNormalizer.php))
-* Any object that implement `\DateTimeInterface` (see [`DateTimeNormalizer`](./src/Normalizers/DateTimeNormalizer.php))
+* Any object that implements [`Serializable`](./src/Contracts/Serializable.php) (see [`SerializableNormalizer`](./src/Normalizers/SerializableNormalizer.php))
+* Any object that implements `\DateTimeInterface` (see [`DateTimeNormalizer`](./src/Normalizers/DateTimeNormalizer.php))
 * `\DateTimeZone`
 * `\DateInterval`
 * PHP Enums

@@ -46,7 +46,7 @@ use function rawurldecode;
 use const JSON_THROW_ON_ERROR;
 
 /**
- * Replaces special instructions in Markdown. Instruction is the [link
+ * Replaces special instructions in Markdown. An instruction is a [link
  * reference definition](https://github.github.com/gfm/#link-reference-definitions),
  * so the syntax is:
  *
@@ -67,7 +67,7 @@ use const JSON_THROW_ON_ERROR;
  *
  * ## Limitations
  *
- * * Nested `<instruction>` not supported.
+ * * Nested `<instruction>` is not supported.
  */
 class Task implements FileTask {
     protected const string BlockMarker = 'preprocess';

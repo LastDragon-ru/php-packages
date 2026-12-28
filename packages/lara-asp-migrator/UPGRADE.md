@@ -22,7 +22,7 @@ Please also see [changelog](https://github.com/LastDragon-ru/php-packages/releas
 
 ## Legend
 
-| 🤝 | Backward-compatible change. Please note that despite you can ignore it now, but it will be mandatory in the future. |
+| 🤝 | Backward-compatible change. Please note that although you can ignore it now, it will become mandatory in the future. |
 |:--:|:--------------------------------------------------------------------------------------------------------------------|
 
 [//]: # (end: preprocess/aa9fc458898c7c1c)
@@ -39,7 +39,7 @@ Please also see [changelog](https://github.com/LastDragon-ru/php-packages/releas
 
 [//]: # (end: preprocess/af40e93013b9e0a1)
 
-* [ ] Following deprecated class were removed:
+* [ ] The following deprecated classes were removed:
   * `💀\LastDragon_ru\LaraASP\Migrator\Concerns\RawSqlHelper`
   * `💀\LastDragon_ru\LaraASP\Migrator\Migrations\RawDataMigration`
   * `💀\LastDragon_ru\LaraASP\Migrator\Migrations\RawMigration`
@@ -69,9 +69,9 @@ Please also see [changelog](https://github.com/LastDragon-ru/php-packages/releas
 
 [//]: # (end: preprocess/9679e76379216855)
 
-* [ ] Use new commands
+* [ ] Use the new commands
   * `lara-asp-migrator:sql-migration` instead of `lara-asp-migrator:raw-migration`
-  * `lara-asp-migrator:sql-seeder` instead of `lara-asp-migrator:raw-migration`
+  * `lara-asp-migrator:sql-seeder` instead of `lara-asp-migrator:raw-seeder`
 
 * [ ] Migrate to the new [`SqlMigration`][code-links/6b3f8327188c3054] class 🤝
 

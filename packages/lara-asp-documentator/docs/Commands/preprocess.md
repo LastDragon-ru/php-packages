@@ -2,7 +2,7 @@
 
 # `lara-asp-documentator:preprocess`
 
-Perform one or more task on the file.
+Perform one or more tasks on the file.
 
 ## Usages
 
@@ -14,7 +14,7 @@ Perform one or more task on the file.
 
 ### Preprocess (`*.md`)
 
-Replaces special instructions in Markdown. Instruction is the [link
+Replaces special instructions in Markdown. An instruction is a [link
 reference definition](https://github.github.com/gfm/#link-reference-definitions),
 so the syntax is:
 
@@ -35,19 +35,19 @@ Where:
 
 #### Limitations
 
-* Nested `<instruction>` not supported.
+* Nested `<instruction>` is not supported.
 
 #### `[include:artisan]: <target>`
 
-* `<target>` - Artisan command. The following special variables supported:
+* `<target>` - Artisan command. The following special variables are supported:
 
   * `{$directory}` - path of the directory where the file is located.
   * `{$file}` - path of the file.
 
-Executes the `<target>` as Artisan command and returns result.
+Executes the `<target>` as an Artisan command and returns the result.
 
 Please note that the working directory will not be changed to the file
-directory (like `include:exec` do). This behavior is close to how Artisan
+directory (like `include:exec` does). This behavior is close to how Artisan
 normally works (I'm also not sure that it is possible to change the current
 working directory in any robust way when you call Artisan command from code).
 You can use one of the special variables inside command args instead.
@@ -63,8 +63,8 @@ run with default/normal level if it is not specified in its arguments.
   * `summary`: `bool` = `true` - Include the class summary?
 
 Includes the docblock of the first PHP class/interface/trait/enum/etc
-from `<target>` file. Inline tags include as is except `@see`/`@link`
-which will be replaced to FQCN (if possible). Other tags are ignored.
+from `<target>` file. Inline tags are included as is, except `@see`/`@link`,
+which will be replaced with FQCN (if possible). Other tags are ignored.
 
 #### `[include:document-list]: <target> <parameters>`
 
@@ -72,25 +72,25 @@ which will be replaced to FQCN (if possible). Other tags are ignored.
 * `<parameters>` - additional parameters
   * `exclude`: `array` = `<array>` - Glob(s) to exclude.
   * `include`: `array` = `<array>` - Glob(s) to include (only Markdown documents expected).
-  * `level`: `?int` = `null` - Headings level. Possible values are
+  * `level`: `?int` = `null` - Heading level. Possible values are
 
     * `null`: `<current level> + 1`
     * `int`: explicit level (`1-6`)
     * `0`: `<current level>`
   * `order`: [`SortOrder`][code-links/7e5c66e8748c6ff8] = [`SortOrder::Asc`][code-links/08e0648f66e2d1a5] - Sort order.
-  * `template`: `string` = `'default'` - Blade template. The documents passed in the `$data` ([`Data`][code-links/84d51020d324cc16])
+  * `template`: `string` = `'default'` - Blade template. The documents are passed in the `$data` ([`Data`][code-links/84d51020d324cc16])
     variable. Also, be careful with leading whitespaces.
 
 Returns the list of `*.md` files in the `<target>` directory. Each file
-must have `# Header` as the first construction. The first paragraph
-after the Header will be used as a summary.
+must have a `# Header` as the first block. The first paragraph
+after the header will be used as a summary.
 
 #### `[include:example]: <target>`
 
 * `<target>` - File path.
 
 Includes contents of the `<target>` file as an example wrapped into
-` ```code block``` `. If [`Runner`][code-links/f9077a28b352f84b] bound, it will be called to execute
+` ```code block``` `. If a [`Runner`][code-links/f9077a28b352f84b] is bound, it will be called to execute
 the example. Its return value will be added right after the code block.
 
 By default, the `Runner` return value will be included as ` ```plain text``` `
@@ -101,10 +101,10 @@ insert it as is.
 
 * `<target>` - Path to the executable.
 
-Executes the `<target>` and returns result.
+Executes the `<target>` and returns the result.
 
 The working directory is equal to the file directory. If you want to run
-Artisan command, please check `include:artisan` instruction.
+an Artisan command, please check the `include:artisan` instruction.
 
 #### `[include:file]: <target>`
 
@@ -128,8 +128,8 @@ Includes the `<target>` as a template.
 
 ### Code Links (`*.md`)
 
-Searches class/method/property/etc names in `inline code` and wrap it into a
-link to file.
+Searches class/method/property/etc names in `inline code` and wraps them
+into links to files.
 
 It expects that the input directory is a composer project and will use
 `psr-4` autoload rules to find class files. Classes which are not from the

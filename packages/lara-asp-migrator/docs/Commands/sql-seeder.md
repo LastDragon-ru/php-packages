@@ -2,7 +2,7 @@
 
 # `lara-asp-migrator:sql-seeder`
 
-Create a new SQL Seeder class
+Create a new SQL Seeder class.
 
 ## Usages
 

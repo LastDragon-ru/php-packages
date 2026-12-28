@@ -7,7 +7,7 @@ use LastDragon_ru\LaraASP\Documentator\Processor\Tasks\Preprocess\Contracts\Para
 readonly class Parameters implements InstructionParameters {
     public function __construct(
         /**
-         * Artisan command. The following special variables supported:
+         * Artisan command. The following special variables are supported:
          *
          * * `{$directory}` - path of the directory where the file is located.
          * * `{$file}` - path of the file.

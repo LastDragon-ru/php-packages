@@ -52,7 +52,7 @@ Saves help for each command in the `namespace` into a separate file in the `targ
 
 ## [`lara-asp-documentator:preprocess`](<docs/Commands/preprocess.md>)
 
-Perform one or more task on the file.
+Perform one or more tasks on the file.
 
 [Read more](<docs/Commands/preprocess.md>).
 

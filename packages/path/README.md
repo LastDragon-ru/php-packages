@@ -30,12 +30,12 @@ composer require lastdragon-ru/path
 
 # Motivation
 
-Most similar packages consider file/directory paths as strings. It is work until we need to modify and/or actively work with them. Relative path resolution depends on the type of base path, for example:
+Most similar packages consider file/directory paths as strings. It works until we need to modify and/or actively work with them. Relative path resolution depends on the type of the base path, for example:
 
 * `/path/to/directory/file.md` + `../file.txt` = `/path/to/file.txt`
 * `/path/to/directory` + `../file.txt` = `/path/to/file.txt`
 
-The strings (in general case) don't allow us to distinguish the directory path from the file path, and so resolve the path of `file.txt` correctly. Strings also cannot ensure type safety - there is no way to disallow passing a directory path where only a file path is wanted, and vice versa. To solve all these problems, the package defines [`DirectoryPath`][code-links/eff996e6f7f5e6b3] and [`FilePath`][code-links/43d8e2c832b53052].
+The strings (in the general case) don't allow us to distinguish a directory path from a file path, and so we cannot resolve the path of `file.txt` correctly. Strings also cannot ensure type safety - there is no way to disallow passing a directory path where only a file path is wanted, and vice versa. To solve all these problems, the package defines [`DirectoryPath`][code-links/eff996e6f7f5e6b3] and [`FilePath`][code-links/43d8e2c832b53052].
 
 [include:example]: ./docs/Examples/Usage.php
 [//]: # (start: preprocess/4c2bcd97f5d25b12)
@@ -95,7 +95,7 @@ The package works only with paths, not with URL/URI/etc, and doesn't interact wi
 
 [^1]: <https://learn.microsoft.com/en-us/dotnet/standard/io/file-path-formats>
 
-As a path separator, any/mix of `/`/`\` can be used, but in the normalized form all `\` will always be converted into `/`:
+As a path separator, any mix of `/`/`\` can be used, but in the normalized form all `\` will always be converted into `/`:
 
 [include:example]: ./docs/Examples/Normalization.php
 [//]: # (start: preprocess/a6f0748f7e17a9e0)
@@ -134,7 +134,7 @@ The `(string) $win->normalized()` is:
 
 ## Home `~/`
 
-OS independent means that unlike e.g. `\Symfony\Component\Filesystem\Path` the user home directory `~/` will not be replaced to the actual path, moreover paths stated with `~/` will be treatment like absolute paths (because in almost all cases it is an absolute path).
+Being OS independent means that unlike e.g. `\Symfony\Component\Filesystem\Path`, the user home directory `~/` will not be replaced with the actual path; moreover, paths starting with `~/` will be treated like absolute paths (because in almost all cases it is an absolute path).
 
 [include:example]: ./docs/Examples/Home.php
 [//]: # (start: preprocess/e29c126d3008f205)
@@ -270,7 +270,7 @@ use LastDragon_ru\Path\FilePath;
 $base = new DirectoryPath('~/path/to/directory');
 
 Example::dump((string) $base->relative(new FilePath('~/file.txt')));
-Example::dump($base->relative(new FilePath('/file.txt'))); // `null`, because type differ
+Example::dump($base->relative(new FilePath('/file.txt'))); // `null`, because types differ
 ```
 
 The `(string) $base->relative(new FilePath('~/file.txt'))` is:

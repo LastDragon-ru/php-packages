@@ -16,7 +16,7 @@ The namespace of the commands.
 
 ### `target`
 
-Directory to save generated files. It will be created if not exist. All files/directories inside it will be removed otherwise.
+Directory to save generated files. It will be created if it does not exist; otherwise, all files/directories inside it will be removed.
 
 ## Options
 

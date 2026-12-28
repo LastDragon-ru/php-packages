@@ -8,8 +8,8 @@ use LastDragon_ru\LaraASP\Migrator\Exceptions\DatabaseSeeded;
 use Override;
 
 /**
- * Smart Seeder. Unlike standard seeder, it checks and stops seeding if the
- * database is already seeded.
+ * Smart Seeder. Unlike the standard seeder, it checks and stops seeding if
+ * the database is already seeded.
  */
 abstract class Seeder extends IlluminateSeeder {
     public function __construct(

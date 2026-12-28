@@ -4,7 +4,7 @@ This package improves standard Laravel migrations to add support for raw SQL fil
 
 > [!IMPORTANT]
 >
-> The Migrator uses the same mechanism as [Squashing Migrations](https://laravel.com/docs/migrations#squashing-migrations) so not all databases are supported, please see Laravel Documentation for more details.
+> The Migrator uses the same mechanism as [Squashing Migrations](https://laravel.com/docs/migrations#squashing-migrations), so not all databases are supported; please see the Laravel documentation for more details.
 
 [include:artisan]: <lara-asp-documentator:requirements "{$directory}">
 [//]: # (start: preprocess/78cfc4c7c7c55577)
@@ -51,7 +51,7 @@ composer require lastdragon-ru/lara-asp-migrator
 
 # Migrations
 
-To create migration, just use the following [command](docs/Commands/sql-migration.md):
+To create a migration, just use the following [command](docs/Commands/sql-migration.md):
 
 ```shell
 php artisan lara-asp-migrator:sql-migration MyMigration
@@ -69,12 +69,12 @@ Usually, you just need to put your SQL into `*~up.sql` and `*~down.sql` 😇 Not
 
 # Seeders
 
-The package uses a bit different approach compared with standard and provides a few different types of seeders:
+The package uses a slightly different approach compared with the standard one and provides a few different types of seeders:
 
-* [`Seeder`](./src/Seeders/Seeder.php) - unlike standard `Seeder` it is safer and will not run seeder if it is already applied (so it is safe for production 🤩);
-* [`SqlSeeder`](./src/Seeders/SqlSeeder.php) - extends `SmartSeeder` and allow you to use SQL.
+* [`Seeder`](./src/Seeders/Seeder.php) - unlike the standard `Seeder`, it is safer: it will not run the seeder if the database is already seeded (so it is safe for production 🤩);
+* [`SqlSeeder`](./src/Seeders/SqlSeeder.php) - extends `Seeder` and allows you to use SQL.
 
-To create SQL Seeder you should use the [command](docs/Commands/sql-seeder.md):
+To create an SQL Seeder, you should use the [command](docs/Commands/sql-seeder.md):
 
 ```shell
 php artisan lara-asp-migrator:sql-seeder MySeeder
@@ -82,8 +82,8 @@ php artisan lara-asp-migrator:sql-seeder MySeeder
 
 The command will create two files:
 
-* `MySeeder.php` - The class can be used to customize `isSeeded()` method, e.g. you can check if a model exists in the database.
-* `MySeeder.sql` - the file where the SQL seed stored.
+* `MySeeder.php` - the class can be used to customize the `isSeeded()` method; for example, you can check if a model exists in the database.
+* `MySeeder.sql` - the file where the SQL seed is stored.
 
 # Upgrading
 
