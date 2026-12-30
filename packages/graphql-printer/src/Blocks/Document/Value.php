@@ -27,6 +27,7 @@ use LastDragon_ru\GraphQL\Printer\Misc\Context;
 use LastDragon_ru\GraphQL\Printer\Package\GraphQLAstNode;
 use Override;
 
+use function is_scalar;
 use function json_encode;
 use function property_exists;
 
@@ -73,7 +74,7 @@ class Value extends Block {
                 => $this->node->value,
             $this->node instanceof VariableNode
                 => new VariableValue($context, $this->node),
-            property_exists($this->node, 'value')
+            property_exists($this->node, 'value') && (is_scalar($this->node->value) || $this->node->value === null)
                 => json_encode($this->node->value, JSON_THROW_ON_ERROR),
             default
                 => throw new Unsupported($this->node),
