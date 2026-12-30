@@ -11,7 +11,9 @@ text text text [link](https://example.com/) text text text.
     Text text text text text text text text text text text text
     text text text text text text text text text text text text.
 
-> Text text[^quote]
+> Text text[^quote] text[^2].
 >
 > [^quote]: Footnote text text text text text [link](https://example.com/)
 >     text text text text text [link](https://example.com/).
+>
+> [^2]: Footnote text.

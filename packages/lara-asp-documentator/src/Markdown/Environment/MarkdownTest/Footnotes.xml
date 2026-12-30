@@ -8,7 +8,7 @@
             <item key="footnote">
                 <array length="1">
                     <item key="backrefs">
-                        <array length="3">
+                        <array length="4">
                             <item key="#fn:1">
                                 <array length="2">
                                     <item key="0">
@@ -39,6 +39,36 @@
                                     </item>
                                 </array>
                             </item>
+                            <item key="#fn:2">
+                                <array length="2">
+                                    <item key="0">
+                                        <object class="League\CommonMark\Reference\Reference">
+                                            <property name="destination">
+                                                <string><![CDATA[#fn:2]]></string>
+                                            </property>
+                                            <property name="label">
+                                                <string><![CDATA[2]]></string>
+                                            </property>
+                                            <property name="title">
+                                                <string><![CDATA[2]]></string>
+                                            </property>
+                                        </object>
+                                    </item>
+                                    <item key="1">
+                                        <object class="League\CommonMark\Reference\Reference">
+                                            <property name="destination">
+                                                <string><![CDATA[#fn:2]]></string>
+                                            </property>
+                                            <property name="label">
+                                                <string><![CDATA[2__2]]></string>
+                                            </property>
+                                            <property name="title">
+                                                <string><![CDATA[2]]></string>
+                                            </property>
+                                        </object>
+                                    </item>
+                                </array>
+                            </item>
                             <item key="#fn:note">
                                 <array length="1">
                                     <item key="0">
@@ -50,7 +80,7 @@
                                                 <string><![CDATA[note]]></string>
                                             </property>
                                             <property name="title">
-                                                <string><![CDATA[2]]></string>
+                                                <string><![CDATA[3]]></string>
                                             </property>
                                         </object>
                                     </item>
@@ -67,7 +97,7 @@
                                                 <string><![CDATA[quote]]></string>
                                             </property>
                                             <property name="title">
-                                                <string><![CDATA[3]]></string>
+                                                <string><![CDATA[4]]></string>
                                             </property>
                                         </object>
                                     </item>
@@ -83,7 +113,7 @@
                         <object class="LastDragon_ru\LaraASP\Documentator\Markdown\Environment\Input"/>
                     </item>
                     <item key="LastDragon_ru\LaraASP\Documentator\Markdown\Data\Lines">
-                        <array length="18">
+                        <array length="20">
                             <item key="1">
                                 <string><![CDATA[Text[^1] text[^2] text text text text text text text]]></string>
                             </item>
@@ -124,7 +154,7 @@
                                 <string><![CDATA[]]></string>
                             </item>
                             <item key="14">
-                                <string><![CDATA[> Text text[^quote]]]></string>
+                                <string><![CDATA[> Text text[^quote] text[^2].]]></string>
                             </item>
                             <item key="15">
                                 <string><![CDATA[>]]></string>
@@ -136,6 +166,12 @@
                                 <string><![CDATA[>     text text text text text [link](https://example.com/).]]></string>
                             </item>
                             <item key="18">
+                                <string><![CDATA[>]]></string>
+                            </item>
+                            <item key="19">
+                                <string><![CDATA[> [^2]: Footnote text.]]></string>
+                            </item>
+                            <item key="20">
                                 <string><![CDATA[]]></string>
                             </item>
                         </array>
@@ -143,7 +179,7 @@
                     <item key="LastDragon_ru\LaraASP\Documentator\Markdown\Data\Location">
                         <object class="LastDragon_ru\LaraASP\Documentator\Editor\Locations\Location">
                             <property name="endLine">
-                                <int>18</int>
+                                <int>20</int>
                             </property>
                             <property name="internalPadding">
                                 <null/>
@@ -256,13 +292,43 @@
                 </data>
                 <string><![CDATA[ text]]></string>
             </node>
-            <node name="text">
+            <node name="footnote_ref">
                 <data>
                     <item key="attributes">
                         <array length="0"/>
                     </item>
+                    <item key="lara-asp-documentator">
+                        <array length="1">
+                            <item key="LastDragon_ru\LaraASP\Documentator\Markdown\Data\Location">
+                                <object class="LastDragon_ru\LaraASP\Documentator\Editor\Locations\Location">
+                                    <property name="endLine">
+                                        <int>1</int>
+                                    </property>
+                                    <property name="internalPadding">
+                                        <null/>
+                                    </property>
+                                    <property name="length">
+                                        <int>4</int>
+                                    </property>
+                                    <property name="offset">
+                                        <int>13</int>
+                                    </property>
+                                    <property name="startLine">
+                                        <int>1</int>
+                                    </property>
+                                    <property name="startLinePadding">
+                                        <int>0</int>
+                                    </property>
+                                </object>
+                            </item>
+                        </array>
+                    </item>
                 </data>
-                <string><![CDATA[[^2]]]></string>
+                <attributes>
+                    <attribute name="reference">
+                        <string><![CDATA[2]]></string>
+                    </attribute>
+                </attributes>
             </node>
             <node name="text">
                 <data>
@@ -422,7 +488,7 @@
                         <item key="LastDragon_ru\LaraASP\Documentator\Markdown\Data\Location">
                             <object class="LastDragon_ru\LaraASP\Documentator\Editor\Locations\Location">
                                 <property name="endLine">
-                                    <int>17</int>
+                                    <int>19</int>
                                 </property>
                                 <property name="internalPadding">
                                     <null/>
@@ -521,6 +587,60 @@
                             <string><![CDATA[quote]]></string>
                         </attribute>
                     </attributes>
+                </node>
+                <node name="text">
+                    <data>
+                        <item key="attributes">
+                            <array length="0"/>
+                        </item>
+                    </data>
+                    <string><![CDATA[ text]]></string>
+                </node>
+                <node name="footnote_ref">
+                    <data>
+                        <item key="attributes">
+                            <array length="0"/>
+                        </item>
+                        <item key="lara-asp-documentator">
+                            <array length="1">
+                                <item key="LastDragon_ru\LaraASP\Documentator\Markdown\Data\Location">
+                                    <object class="LastDragon_ru\LaraASP\Documentator\Editor\Locations\Location">
+                                        <property name="endLine">
+                                            <int>14</int>
+                                        </property>
+                                        <property name="internalPadding">
+                                            <null/>
+                                        </property>
+                                        <property name="length">
+                                            <int>4</int>
+                                        </property>
+                                        <property name="offset">
+                                            <int>24</int>
+                                        </property>
+                                        <property name="startLine">
+                                            <int>14</int>
+                                        </property>
+                                        <property name="startLinePadding">
+                                            <int>0</int>
+                                        </property>
+                                    </object>
+                                </item>
+                            </array>
+                        </item>
+                    </data>
+                    <attributes>
+                        <attribute name="reference">
+                            <string><![CDATA[2__2]]></string>
+                        </attribute>
+                    </attributes>
+                </node>
+                <node name="text">
+                    <data>
+                        <item key="attributes">
+                            <array length="0"/>
+                        </item>
+                    </data>
+                    <string><![CDATA[.]]></string>
                 </node>
             </node>
         </node>
@@ -628,6 +748,109 @@
                         <attributes>
                             <attribute name="reference">
                                 <string><![CDATA[1__2]]></string>
+                            </attribute>
+                        </attributes>
+                    </node>
+                </node>
+            </node>
+            <node name="footnote">
+                <data>
+                    <item key="attributes">
+                        <array length="0"/>
+                    </item>
+                    <item key="lara-asp-documentator">
+                        <array length="1">
+                            <item key="LastDragon_ru\LaraASP\Documentator\Markdown\Data\Location">
+                                <object class="LastDragon_ru\LaraASP\Documentator\Editor\Locations\Location">
+                                    <property name="endLine">
+                                        <int>20</int>
+                                    </property>
+                                    <property name="internalPadding">
+                                        <null/>
+                                    </property>
+                                    <property name="length">
+                                        <null/>
+                                    </property>
+                                    <property name="offset">
+                                        <int>0</int>
+                                    </property>
+                                    <property name="startLine">
+                                        <int>19</int>
+                                    </property>
+                                    <property name="startLinePadding">
+                                        <int>2</int>
+                                    </property>
+                                </object>
+                            </item>
+                        </array>
+                    </item>
+                </data>
+                <attributes>
+                    <attribute name="reference">
+                        <string><![CDATA[2]]></string>
+                    </attribute>
+                </attributes>
+                <node name="paragraph">
+                    <data>
+                        <item key="attributes">
+                            <array length="0"/>
+                        </item>
+                        <item key="lara-asp-documentator">
+                            <array length="1">
+                                <item key="LastDragon_ru\LaraASP\Documentator\Markdown\Data\Location">
+                                    <object class="LastDragon_ru\LaraASP\Documentator\Editor\Locations\Location">
+                                        <property name="endLine">
+                                            <int>19</int>
+                                        </property>
+                                        <property name="internalPadding">
+                                            <null/>
+                                        </property>
+                                        <property name="length">
+                                            <null/>
+                                        </property>
+                                        <property name="offset">
+                                            <int>0</int>
+                                        </property>
+                                        <property name="startLine">
+                                            <int>19</int>
+                                        </property>
+                                        <property name="startLinePadding">
+                                            <int>0</int>
+                                        </property>
+                                    </object>
+                                </item>
+                            </array>
+                        </item>
+                    </data>
+                    <node name="text">
+                        <data>
+                            <item key="attributes">
+                                <array length="0"/>
+                            </item>
+                        </data>
+                        <string><![CDATA[Footnote text.]]></string>
+                    </node>
+                    <node name="footnote_backref">
+                        <data>
+                            <item key="attributes">
+                                <array length="0"/>
+                            </item>
+                        </data>
+                        <attributes>
+                            <attribute name="reference">
+                                <string><![CDATA[2]]></string>
+                            </attribute>
+                        </attributes>
+                    </node>
+                    <node name="footnote_backref">
+                        <data>
+                            <item key="attributes">
+                                <array length="0"/>
+                            </item>
+                        </data>
+                        <attributes>
+                            <attribute name="reference">
+                                <string><![CDATA[2__2]]></string>
                             </attribute>
                         </attributes>
                     </node>
@@ -945,7 +1168,7 @@
                             <item key="LastDragon_ru\LaraASP\Documentator\Markdown\Data\Location">
                                 <object class="LastDragon_ru\LaraASP\Documentator\Editor\Locations\Location">
                                     <property name="endLine">
-                                        <int>17</int>
+                                        <int>18</int>
                                     </property>
                                     <property name="internalPadding">
                                         <null/>

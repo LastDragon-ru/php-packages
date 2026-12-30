@@ -111,6 +111,13 @@
                     </item>
                 </array>
             </item>
+            <item key="table_extension">
+                <array length="1">
+                    <item key="autocompleted_cells">
+                        <int>0</int>
+                    </item>
+                </array>
+            </item>
         </data>
         <attributes>
             <attribute name="xmlns">
