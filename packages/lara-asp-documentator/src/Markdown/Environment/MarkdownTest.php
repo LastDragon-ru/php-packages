@@ -2,6 +2,8 @@
 
 namespace LastDragon_ru\LaraASP\Documentator\Markdown\Environment;
 
+use Composer\InstalledVersions;
+use Composer\Semver\VersionParser;
 use LastDragon_ru\LaraASP\Documentator\Markdown\Data\Lines;
 use LastDragon_ru\LaraASP\Documentator\Markdown\Environment\Parsers\BlockStartParserWrapper;
 use LastDragon_ru\LaraASP\Documentator\Markdown\Environment\Parsers\InlineParserWrapper;
@@ -12,6 +14,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 
 use function mb_trim;
+use function str_replace;
 
 /**
  * @internal
@@ -47,6 +50,12 @@ final class MarkdownTest extends TestCase {
         $markdown = $this->app()->make(Markdown::class);
         $document = $markdown->parse(TestData::get()->content('Document.md'));
         $actual   = mb_trim($markdown->render($document))."\n";
+
+        if (InstalledVersions::satisfies(new VersionParser(), 'league/commonmark', '<2.12.2')) {
+            // Role is deprecated, so was removed.
+            // @see https://github.com/thephpleague/commonmark/pull/1289
+            $actual = str_replace(' role="doc-endnote"', '', $actual);
+        }
 
         self::assertSame(
             TestData::get()->content('Document.html'),
