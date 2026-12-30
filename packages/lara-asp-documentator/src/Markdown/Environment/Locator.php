@@ -13,6 +13,7 @@ use League\CommonMark\Extension\CommonMark\Node\Block\Heading;
 use League\CommonMark\Extension\CommonMark\Node\Block\HtmlBlock;
 use League\CommonMark\Extension\CommonMark\Node\Inline\Image;
 use League\CommonMark\Extension\CommonMark\Node\Inline\Link;
+use League\CommonMark\Extension\Footnote\Node\Footnote;
 use League\CommonMark\Extension\Footnote\Node\FootnoteContainer;
 use League\CommonMark\Extension\Table\Table;
 use League\CommonMark\Extension\Table\TableCell;
@@ -118,7 +119,8 @@ class Locator {
             $node instanceof TableSection   => $this->getDataLocation($node),
             $node instanceof TableRow       => $this->getDataLocation($node),
             $node instanceof TableCell      => $this->getDataLocation($node),
-            $node instanceof HtmlBlock      => $this->getHtmlBlockLocation($node),
+            $node instanceof HtmlBlock      => $this->getFixedLocation($node),
+            $node instanceof Footnote       => $this->getFixedLocation($node),
             $node instanceof AbstractBlock  => $this->getBlockLocation($node),
             default                         => null
         };
@@ -218,7 +220,7 @@ class Locator {
         return $location;
     }
 
-    private function getHtmlBlockLocation(HtmlBlock $node): ?Location {
+    private function getFixedLocation(HtmlBlock|Footnote $node): ?Location {
         // Location?
         $location = $this->getBlockLocation($node);
 
@@ -226,9 +228,16 @@ class Locator {
             return $location;
         }
 
-        // End line fix
+        // Line?
         $end  = $location->endLine + 1;
-        $line = Lines::get($this->document)[$end] ?? '';
+        $line = Lines::get($this->document)[$end] ?? null;
+
+        if ($line === null) {
+            return $location;
+        }
+
+        // End line fix
+        $line = mb_substr($line, $location->startLinePadding);
 
         if ($line === '') {
             $location = $location->withEndLine($end);
