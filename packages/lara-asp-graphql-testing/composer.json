@@ -28,9 +28,9 @@
     "illuminate/filesystem": "^13.10.0",
     "lastdragon-ru/graphql-printer": "self.version",
     "lastdragon-ru/phpunit-graphql": "self.version",
-    "nuwave/lighthouse": "^6.66.0",
+    "nuwave/lighthouse": "^6.78.2",
     "phpunit/phpunit": "^13.0.0",
-    "webonyx/graphql-php": "^15.32.3"
+    "webonyx/graphql-php": "^15.53.2"
   },
   "require-dev": {
     "illuminate/database": "^13.10.0",
