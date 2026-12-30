@@ -9,6 +9,7 @@ use GraphQL\Language\AST\Location;
 use GraphQL\Language\AST\NameNode;
 use GraphQL\Language\AST\NodeKind;
 use GraphQL\Language\AST\NodeList;
+use GraphQL\Type\Definition\LookAheadCounter;
 use GraphQL\Type\Definition\QueryPlan;
 use GraphQL\Type\Definition\ResolveInfo;
 use GraphQL\Type\Definition\Type;
@@ -64,6 +65,7 @@ final class BlockTest extends TestCase {
             [
                 QueryPlan::class,
                 ResolveInfo::class,
+                LookAheadCounter::class,
                 UnresolvedFieldDefinition::class,
             ],
         );
