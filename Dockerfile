@@ -9,6 +9,7 @@ RUN apt update && apt upgrade -y
 
 RUN apt install -y \
     software-properties-common \
+    unzip \
     curl \
     git \
     ""

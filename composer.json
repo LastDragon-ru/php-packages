@@ -199,7 +199,8 @@
       "@phpstan",
       "@phpunit",
       "@phpcs",
-      "@markdownlint"
+      "@markdownlint",
+      "@monorepo-builder"
     ],
     "validate:dependencies": [
       "@monorepo-builder",
@@ -217,6 +218,9 @@
     ],
     "phpcs": [
       "./vendor-bin/phpcs/vendor/bin/phpcs -s"
+    ],
+    "phpcbf": [
+      "./vendor-bin/phpcs/vendor/bin/phpcbf"
     ],
     "markdownlint": [
       "npm run markdownlint"

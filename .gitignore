@@ -3,6 +3,7 @@
 /vendor
 /vendor-bin/**/vendor
 /tmp
+/.cache
 /.xdebug
 /.phpunit
 /.vagrant
@@ -18,15 +19,12 @@ Thumbs.db
 
 # IDE - JetBrains
 /.idea
+/.run
 
 # IDE - VSCode
-.vscode/*
-!.vscode/settings.json
-!.vscode/tasks.json
-!.vscode/launch.json
-!.vscode/extensions.json
-.history/*
+/.vscode
+/.history
 
 # Project
 /composer.lock
-/compose.yaml
+/compose.override.yaml
