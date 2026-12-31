@@ -1,0 +1,13 @@
+# Project
+/.worktreeinclude
+/composer.lock
+/compose.override.yaml
+/dev/composer.lock
+
+# --- IntelliJ project settings, added automatically ---
+# Local IDE project settings.
+.idea/*.xml
+.idea/runConfigurations/
+.idea/codeStyles/
+.idea/inspectionProfiles/
+.run/

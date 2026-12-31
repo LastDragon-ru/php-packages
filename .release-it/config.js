@@ -47,7 +47,7 @@ const types        = [
         mark:        null,
     },
     {
-        description: 'A code change that deprecate a part of public API.',
+        description: 'A code change that deprecates or removes the previously deprecated part of the public API.',
         section:     'Deprecations',
         hidden:      false,
         type:        'deprecate',

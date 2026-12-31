@@ -1,5 +1,3 @@
-name: php-packages
-
 x-project: &project
     init: true
     build: .
