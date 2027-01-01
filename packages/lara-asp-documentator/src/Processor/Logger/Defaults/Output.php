@@ -16,6 +16,7 @@ class Output implements Contract {
         /**
          * @var positive-int
          */
+        #[Override]
         public readonly int $width = 80,
         public readonly string $eol = PHP_EOL,
     ) {

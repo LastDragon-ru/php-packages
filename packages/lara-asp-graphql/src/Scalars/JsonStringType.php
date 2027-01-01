@@ -17,7 +17,9 @@ use function json_validate;
 use function sprintf;
 
 class JsonStringType extends StringType {
+    #[Override]
     public string  $name        = 'JsonString';
+    #[Override]
     public ?string $description = 'Represents JSON string.';
 
     // <editor-fold desc="ScalarType">

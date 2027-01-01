@@ -5,6 +5,7 @@ namespace LastDragon_ru\LaraASP\Documentator\Processor\Tasks\Preprocess\Instruct
 use LastDragon_ru\LaraASP\Documentator\Processor\Tasks\Preprocess\Contracts\Parameters as InstructionParameters;
 use LastDragon_ru\LaraASP\Documentator\Processor\Tasks\Preprocess\Instructions\IncludeDocumentList\Template\Data;
 use LastDragon_ru\LaraASP\Documentator\Utils\SortOrder;
+use Override;
 
 readonly class Parameters implements InstructionParameters {
     public function __construct(
@@ -13,6 +14,7 @@ readonly class Parameters implements InstructionParameters {
          *
          * @var non-empty-string
          */
+        #[Override]
         public string $target,
         /**
          * Blade template. The documents are passed in the `$data` ({@see Data})

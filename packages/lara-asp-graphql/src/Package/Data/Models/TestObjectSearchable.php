@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Laravel\Scout\Searchable;
 use LastDragon_ru\LaraASP\Eloquent\Concerns\WithoutTimestamps;
+use Override;
 
 /**
  * @internal
@@ -24,16 +25,19 @@ class TestObjectSearchable extends Model {
     /**
      * @var ?string
      */
+    #[Override]
     protected $table = 'test_objects';
 
     /**
      * @var string
      */
+    #[Override]
     protected $keyType = 'string';
 
     /**
      * @var bool
      */
+    #[Override]
     public $incrementing = false;
 
     protected static function newFactory(): TestObjectSearchableFactory {

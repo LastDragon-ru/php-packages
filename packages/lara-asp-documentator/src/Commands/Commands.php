@@ -11,6 +11,7 @@ use LastDragon_ru\LaraASP\Documentator\Package;
 use LastDragon_ru\LaraASP\Documentator\PackageViewer;
 use LastDragon_ru\LaraASP\Documentator\Utils\ArtisanSerializer;
 use LastDragon_ru\Path\DirectoryPath;
+use Override;
 use Symfony\Component\Console\Application;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Filesystem\Filesystem;
@@ -26,6 +27,7 @@ use function is_dir;
 class Commands extends Command {
     public const string Name = Package::Name.':commands';
 
+    #[Override]
     public $signature = self::Name.<<<'SIGNATURE'
         {namespace  : The namespace of the commands.}
         {target     : Directory to save generated files. It will be created if it does not exist; otherwise, all files/directories inside it will be removed.}

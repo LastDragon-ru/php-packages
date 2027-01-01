@@ -13,6 +13,7 @@ class ResourceCollection extends AnonymousResourceCollection implements SafeReso
     /**
      * @var string|null
      */
+    #[Override]
     public static $wrap = null;
 
     public function __construct(string $class, mixed $resource) {

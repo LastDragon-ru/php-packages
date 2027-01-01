@@ -29,7 +29,9 @@ use const FILTER_VALIDATE_INT;
  * @phpstan-import-type ScalarConfig from ScalarType
  */
 class Offset extends ScalarType {
+    #[Override]
     public string  $name        = Directive::Name.'Offset';
+    #[Override]
     public ?string $description = <<<'DESCRIPTION'
         Represents a offset for the `@stream` directive. The value can be a
         positive `Int` or a `String`. The `Int` value represents the offset

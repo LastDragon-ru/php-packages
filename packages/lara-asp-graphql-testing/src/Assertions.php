@@ -71,14 +71,7 @@ trait Assertions {
 
         // Settings
         if ($expected->settings === null) {
-            // todo(lara-asp-graphql-testing): PHP 8.5 Use clone with args.
-            $expected = new Expected(
-                value     : $expected->value,
-                types     : $expected->types,
-                directives: $expected->directives,
-                settings  : $settings,
-                schema    : $schema,
-            );
+            $expected = $expected->with($settings, $schema);
         }
 
         // Assert

@@ -24,7 +24,9 @@ final class BaseTest extends TestCase {
         $file     = new class($resolver, $path, $content) extends Base {
             public function __construct(
                 Resolver $resolver,
+                #[Override]
                 public readonly FilePath $path,
+                #[Override]
                 public readonly mixed $content,
             ) {
                 parent::__construct($resolver);
@@ -53,7 +55,9 @@ final class BaseTest extends TestCase {
         $file     = new class($resolver, $path, $content) extends Base {
             public function __construct(
                 Resolver $resolver,
+                #[Override]
                 public readonly FilePath $path,
+                #[Override]
                 public readonly mixed $content,
             ) {
                 parent::__construct($resolver);
@@ -90,7 +94,9 @@ final class BaseTest extends TestCase {
         $file     = new class($resolver, $path, $content) extends Base {
             public function __construct(
                 Resolver $resolver,
+                #[Override]
                 public readonly FilePath $path,
+                #[Override]
                 public readonly mixed $content,
             ) {
                 parent::__construct($resolver);
@@ -132,7 +138,9 @@ final class BaseTest extends TestCase {
         $file     = new class($resolver, $path, $content) extends Base {
             public function __construct(
                 Resolver $resolver,
+                #[Override]
                 public readonly FilePath $path,
+                #[Override]
                 public readonly mixed $content,
             ) {
                 parent::__construct($resolver);

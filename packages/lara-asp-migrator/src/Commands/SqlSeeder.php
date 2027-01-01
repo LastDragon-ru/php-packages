@@ -19,6 +19,7 @@ use function mb_trim;
     ],
 )]
 class SqlSeeder extends GeneratorCommand {
+    #[Override]
     protected $type = 'Seeder';
 
     private ?SqlSeederHelper $sqlSeederHelper = null;

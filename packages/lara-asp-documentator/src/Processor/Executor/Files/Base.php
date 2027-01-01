@@ -27,10 +27,12 @@ abstract class Base implements File {
         $this->formats = new WeakMap();
     }
 
+    #[Override]
     public string $name {
         get => $this->path->name;
     }
 
+    #[Override]
     public ?string $extension {
         get => $this->path->extension;
     }

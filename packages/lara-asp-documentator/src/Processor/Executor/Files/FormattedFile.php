@@ -35,10 +35,12 @@ class FormattedFile extends Base {
         parent::__construct($resolver);
     }
 
+    #[Override]
     public FilePath $path {
         get => $this->parent->path;
     }
 
+    #[Override]
     public mixed $content {
         get => $this->value ??= $this->format->read($this->resolver, $this->parent);
     }

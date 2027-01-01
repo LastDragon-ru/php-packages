@@ -6,6 +6,7 @@ use LastDragon_ru\TextParser\Cursor\Axes\ArrayAxis;
 use LastDragon_ru\TextParser\Cursor\Axis;
 use LastDragon_ru\TextParser\Cursor\Cursor as NodeCursor;
 use LastDragon_ru\TextParser\Cursor\Offsettable;
+use Override;
 
 /**
  * @template TNode of Node
@@ -16,6 +17,7 @@ class Cursor extends NodeCursor {
     /**
      * @var Axis<static<Node>>&Offsettable<static<Node>>
      */
+    #[Override]
     public Axis&Offsettable $children {
         get => new ArrayAxis(
             fn ($node, $offset) => new static($node, $this, $offset),

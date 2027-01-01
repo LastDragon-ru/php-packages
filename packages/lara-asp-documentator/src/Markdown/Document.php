@@ -23,13 +23,14 @@ class Document implements DocumentContract {
         protected readonly Markdown $markdown,
         protected readonly MarkdownParserInterface $parser,
         protected readonly string $content,
+        #[Override]
         public ?FilePath $path = null,
     ) {
         // empty
     }
 
-    // @phpstan-ignore property.uninitialized (it is lazy, so all fine)
-    public private(set) DocumentNode $node {
+    #[Override]
+    public private(set) DocumentNode $node { // @phpstan-ignore property.uninitialized (it is lazy, so all fine)
         get => $this->node ??= $this->parser->parse($this->content);
     }
 

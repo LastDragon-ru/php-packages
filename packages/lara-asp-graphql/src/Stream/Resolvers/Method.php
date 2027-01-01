@@ -27,6 +27,7 @@ class Method extends Resolver {
         // empty
     }
 
+    #[Override]
     public ?string $type {
         get {
             return $this->type();

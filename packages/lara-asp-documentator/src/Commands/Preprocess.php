@@ -60,11 +60,13 @@ class Preprocess extends Command {
     public const  string Name              = Package::Name.':preprocess';
     private const string DeprecationMarker = '💀';
 
+    #[Override]
     public $signature = self::Name.<<<'SIGNATURE'
         {path?       : Directory to process.}
         {--exclude=* : Glob(s) to exclude.}
     SIGNATURE;
 
+    #[Override]
     public $help = <<<'HELP'
         ## Tasks
 

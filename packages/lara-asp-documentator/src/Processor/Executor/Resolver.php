@@ -45,14 +45,17 @@ class Resolver implements Contract {
         $this->directory = $this->input;
     }
 
+    #[Override]
     public DirectoryPath $input {
         get => $this->fs->input;
     }
 
+    #[Override]
     public DirectoryPath $output {
         get => $this->fs->output;
     }
 
+    #[Override]
     public protected(set) DirectoryPath $directory {
         get => $this->directory;
     }
