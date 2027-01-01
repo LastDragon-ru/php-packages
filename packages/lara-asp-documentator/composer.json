@@ -20,7 +20,7 @@
     "forum": "https://github.com/LastDragon-ru/php-packages/discussions"
   },
   "require": {
-    "php": "^8.4|^8.5",
+    "php": "^8.5|^8.6",
     "ext-filter": "*",
     "ext-intl": "*",
     "ext-mbstring": "*",
@@ -37,7 +37,6 @@
     "symfony/console": "^8.0.4",
     "symfony/filesystem": "^8.1.11",
     "symfony/finder": "^8.0.0",
-    "symfony/polyfill-php85": "^1.36.0",
     "symfony/serializer": "^8.1.15",
     "lastdragon-ru/glob-matcher": "self.version",
     "lastdragon-ru/lara-asp-core": "self.version",

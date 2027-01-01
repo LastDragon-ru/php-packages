@@ -8,7 +8,7 @@
     "forum": "https://github.com/LastDragon-ru/php-packages/discussions"
   },
   "require": {
-    "php": "^8.4|^8.5",
+    "php": "^8.5|^8.6",
     "ext-bcmath": "*",
     "ext-dom": "*",
     "ext-filter": "*",
@@ -58,7 +58,6 @@
     "symfony/http-foundation": "^8.1.15",
     "symfony/http-kernel": "^8.1.15",
     "symfony/mime": "^8.1.15",
-    "symfony/polyfill-php85": "^1.36.0",
     "symfony/polyfill-php86": "^1.38.0",
     "symfony/property-access": "^8.1.0",
     "symfony/property-info": "^8.0.4",

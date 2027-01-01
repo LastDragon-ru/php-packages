@@ -1,6 +1,6 @@
 # Structure
 
-The project is a monorepo. Packages are located inside the `./packages` directory. The main language is PHP 8.4[^3].
+The project is a monorepo. Packages are located inside the `./packages` directory. The main language is PHP 8.5[^3].
 
 # Work Rules
 
