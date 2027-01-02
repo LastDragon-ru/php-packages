@@ -22,7 +22,7 @@
     "forum": "https://github.com/LastDragon-ru/php-packages/discussions"
   },
   "require": {
-    "php": "^8.4|^8.5",
+    "php": "^8.5|^8.6",
     "ext-filter": "*",
     "ext-mbstring": "*",
     "composer/semver": "^3.2.0",
@@ -35,7 +35,6 @@
     "lastdragon-ru/lara-asp-eloquent": "self.version",
     "lastdragon-ru/lara-asp-serializer": "self.version",
     "lastdragon-ru/graphql-printer": "self.version",
-    "symfony/polyfill-php85": "^1.36.0",
     "webonyx/graphql-php": "^15.53.2"
   },
   "require-dev": {
@@ -68,7 +67,7 @@
     ]
   },
   "conflict": {
-    "thecodingmachine/safe": "<3.0.0"
+    "thecodingmachine/safe": "<3.4.0"
   },
   "extra": {
     "laravel": {

@@ -1,5 +1,7 @@
 <?php declare(strict_types = 1);
 
+use Illuminate\Foundation\Bootstrap\HandleExceptions as IlluminateHandleExceptions;
+use Orchestra\Testbench\Bootstrap\HandleExceptions as TestbenchHandleExceptions;
 use Orchestra\Testbench\TestCase as TestbenchTestCase;
 use ShipMonk\ComposerDependencyAnalyser\ComposerJson;
 use ShipMonk\ComposerDependencyAnalyser\Config\Configuration;
@@ -20,7 +22,9 @@ $config = (new Configuration())
     ->ignoreErrorsOnPackage('laravel/scout', [ErrorType::DEV_DEPENDENCY_IN_PROD])
     ->ignoreErrorsOnExtension('ext-pdo_sqlite', [ErrorType::UNUSED_DEPENDENCY])
     ->ignoreUnknownClasses([
+        IlluminateHandleExceptions::class,
         TestbenchTestCase::class,
+        TestbenchHandleExceptions::class,
     ]);
 
 // Load composer.json

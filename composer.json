@@ -8,7 +8,7 @@
     "forum": "https://github.com/LastDragon-ru/php-packages/discussions"
   },
   "require": {
-    "php": "^8.4|^8.5",
+    "php": "^8.5|^8.6",
     "ext-bcmath": "*",
     "ext-dom": "*",
     "ext-filter": "*",
@@ -39,7 +39,7 @@
     "league/commonmark": "^2.12.0",
     "league/config": "^1.1.1",
     "mockery/mockery": "^1.6.6",
-    "nette/neon": "^3.4.4",
+    "nette/neon": "^3.4.5|^4.0.0",
     "nikic/php-parser": "^5.7.0",
     "nuwave/lighthouse": "^6.78.2",
     "nyholm/psr7": "^1.8.0",
@@ -58,7 +58,6 @@
     "symfony/http-foundation": "^8.1.15",
     "symfony/http-kernel": "^8.1.15",
     "symfony/mime": "^8.1.15",
-    "symfony/polyfill-php85": "^1.36.0",
     "symfony/polyfill-php86": "^1.38.0",
     "symfony/property-access": "^8.1.0",
     "symfony/property-info": "^8.0.4",
@@ -130,7 +129,7 @@
     }
   },
   "conflict": {
-    "thecodingmachine/safe": "<3.0.0"
+    "thecodingmachine/safe": "<3.4.0"
   },
   "extra": {
     "bamarni-bin": {

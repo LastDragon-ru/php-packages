@@ -1096,6 +1096,7 @@ final class DirectiveTest extends TestCase {
             ->once()
             ->andReturn(
                 new class() extends Resolver {
+                    #[Override]
                     public ?string $type {
                         get {
                             return stdClass::class;
@@ -1949,6 +1950,7 @@ class DirectiveTest_Resolver extends Resolver {
         /**
          * @var ?class-string
          */
+        #[Override]
         public ?string $type,
         public ?object $value = null,
     ) {

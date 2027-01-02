@@ -16,11 +16,13 @@ class NativeFile extends Base {
 
     public function __construct(
         Resolver $resolver,
+        #[Override]
         public readonly FilePath $path,
     ) {
         parent::__construct($resolver);
     }
 
+    #[Override]
     public mixed $content {
         get => $this->value ??= $this->resolver->read($this->path);
     }

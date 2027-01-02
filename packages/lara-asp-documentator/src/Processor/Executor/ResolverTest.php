@@ -594,10 +594,12 @@ final class ResolverTest extends TestCase {
                 return parent::input($path);
             }
 
+            #[Override]
             public DirectoryPath $input {
                 get => new DirectoryPath('/input');
             }
 
+            #[Override]
             public DirectoryPath $output {
                 get => new DirectoryPath('/output');
             }
@@ -620,10 +622,12 @@ final class ResolverTest extends TestCase {
                 return parent::output($path);
             }
 
+            #[Override]
             public DirectoryPath $input {
                 get => new DirectoryPath('/input');
             }
 
+            #[Override]
             public DirectoryPath $output {
                 get => new DirectoryPath('/output');
             }

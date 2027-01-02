@@ -28,4 +28,11 @@ readonly class Expected {
     ) {
         // empty
     }
+
+    public function with(?Settings $settings, ?Schema $schema): self {
+        return clone($this, [
+            'settings' => $settings,
+            'schema'   => $schema,
+        ]);
+    }
 }

@@ -18,7 +18,7 @@
     "forum": "https://github.com/LastDragon-ru/php-packages/discussions"
   },
   "require": {
-    "php": "^8.4|^8.5",
+    "php": "^8.5|^8.6",
     "ext-mbstring": "*",
     "illuminate/container": "^13.10.0",
     "illuminate/contracts": "^13.10.0",
@@ -27,9 +27,8 @@
     "lastdragon-ru/lara-asp-documentator": "self.version",
     "lastdragon-ru/path": "self.version",
     "nikic/php-parser": "^5.7.0",
-    "nette/neon": "^3.4.4",
+    "nette/neon": "^3.4.5|^4.0.0",
     "phpstan/phpstan": "^2.1.1",
-    "symfony/polyfill-php85": "^1.36.0",
     "symfony/var-dumper": "^8.1.0"
   },
   "require-dev": {
@@ -41,7 +40,7 @@
     }
   },
   "conflict": {
-    "thecodingmachine/safe": "<3.0.0"
+    "thecodingmachine/safe": "<3.4.0"
   },
   "extra": {
     "laravel": {

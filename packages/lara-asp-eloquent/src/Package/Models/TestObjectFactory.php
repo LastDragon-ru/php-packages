@@ -14,6 +14,7 @@ class TestObjectFactory extends Factory {
     /**
      * @var class-string<TestObject>
      */
+    #[Override]
     protected $model = TestObject::class;
 
     /**

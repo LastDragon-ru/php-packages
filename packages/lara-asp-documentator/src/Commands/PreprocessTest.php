@@ -253,6 +253,7 @@ class PreprocessTest__Parameters implements Parameters {
          *
          * @var non-empty-string
          */
+        #[Override]
         public readonly string $target,
         /**
          * Description.
@@ -286,6 +287,7 @@ readonly class PreprocessTest__ParametersEmpty implements Parameters {
          *
          * @var non-empty-string
          */
+        #[Override]
         public string $target,
     ) {
         // empty

@@ -33,6 +33,16 @@ Please also see [changelog](https://github.com/LastDragon-ru/php-packages/releas
 >
 > Maybe a good idea to add a test (at least) with [`Assertions::assertGraphQLSchemaEquals()`][code-links/2b084802cce4981b] assertion before the upgrade 🤗
 
+## Upgrade from v11
+
+[include:file]: ../../docs/Shared/Upgrade/Lara/FromV11.md
+[//]: # (start: preprocess/246ef673707afbcc)
+[//]: # (warning: Generated automatically. Do not edit.)
+
+* [ ] PHP 8.4 is not supported anymore. Migrate to the newer version.
+
+[//]: # (end: preprocess/246ef673707afbcc)
+
 # Upgrade from v10
 
 [include:file]: ../../docs/Shared/Upgrade/Lara/FromV10.md
@@ -406,7 +416,7 @@ This section is relevant only if you are extending the package. Please review an
 [code-links/bed52c4a6cb03cac]: src/Stream/Directives/Directive.php
     "\LastDragon_ru\LaraASP\GraphQL\Stream\Directives\Directive"
 
-[code-links/2b084802cce4981b]: ../lara-asp-graphql-testing/src/Assertions.php#L88-L97
+[code-links/2b084802cce4981b]: ../lara-asp-graphql-testing/src/Assertions.php#L81-L90
     "\LastDragon_ru\LaraASP\GraphQL\Testing\Assertions::assertGraphQLSchemaEquals()"
 
 [code-links/947cddaaef5e3f1b]: src/Utils/AstManipulator.php#L309-L350

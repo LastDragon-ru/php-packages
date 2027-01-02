@@ -17,6 +17,7 @@ use LastDragon_ru\LaraASP\Documentator\Utils\SortOrder;
 use LastDragon_ru\LaraASP\Documentator\Utils\Version;
 use LastDragon_ru\LaraASP\Serializer\Contracts\Serializer;
 use LastDragon_ru\Path\DirectoryPath;
+use Override;
 use Symfony\Component\Console\Attribute\AsCommand;
 
 use function array_combine;
@@ -53,10 +54,12 @@ class Requirements extends Command {
     public const  string Name = Package::Name.':requirements';
     private const string HEAD = 'HEAD';
 
+    #[Override]
     public $signature = self::Name.<<<'SIGNATURE'
         {cwd? : Working directory (should be a git repository)}
     SIGNATURE;
 
+    #[Override]
     protected $help = <<<'HELP'
         Requirements will be cached into `<cwd>/metadata.json`. You can also use
         this file to specify which requirements are needed. For example, to include

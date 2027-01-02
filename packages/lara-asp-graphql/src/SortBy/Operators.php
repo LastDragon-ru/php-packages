@@ -22,6 +22,7 @@ class Operators extends BuilderOperators {
     public const  string Object   = self::Prefix.'Object';
     public const  string Disabled = self::Prefix.'Disabled';
 
+    #[Override]
     protected array $default = [
         self::Extra  => [
             SortByOperatorFieldDirective::class,

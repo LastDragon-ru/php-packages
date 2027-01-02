@@ -17,9 +17,8 @@
     "forum": "https://github.com/LastDragon-ru/php-packages/discussions"
   },
   "require": {
-    "php": "^8.4|^8.5",
-    "ext-mbstring": "*",
-    "symfony/polyfill-php85": "^1.36.0"
+    "php": "^8.5|^8.6",
+    "ext-mbstring": "*"
   },
   "require-dev": {
     "lastdragon-ru/phpunit-extensions": "self.version",

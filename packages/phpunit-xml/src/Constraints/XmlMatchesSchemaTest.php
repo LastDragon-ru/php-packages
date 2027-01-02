@@ -41,6 +41,8 @@ final class XmlMatchesSchemaTest extends TestCase {
         if ($expected === true) {
             self::assertNull($exception);
         } else {
+            $path = TestData::get()->directory()->path;
+
             self::assertInstanceOf(ExpectationFailedException::class, $exception);
             self::assertSame(
                 $expected,
@@ -50,7 +52,8 @@ final class XmlMatchesSchemaTest extends TestCase {
                     strtr(
                         $exception->getMessage(),
                         [
-                            TestData::get()->directory()->path => '',
+                            $path                       => '',
+                            strtr($path, ['/' => '\\']) => '',
                         ],
                     ),
                 ),

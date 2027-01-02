@@ -14,6 +14,7 @@ class TestObjectSearchableFactory extends Factory {
     /**
      * @var class-string<TestObjectSearchable>
      */
+    #[Override]
     protected $model = TestObjectSearchable::class;
 
     /**

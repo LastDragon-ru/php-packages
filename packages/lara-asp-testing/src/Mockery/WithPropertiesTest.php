@@ -7,6 +7,7 @@ use LastDragon_ru\LaraASP\Testing\Package\TestCase;
 use LogicException;
 use Mockery;
 use Mockery\Mock;
+use Override;
 use PHPUnit\Framework\Attributes\CoversClass;
 use ReflectionException;
 
@@ -195,6 +196,7 @@ class WithPropertiesTest_ObjectProtected {
  */
 class WithPropertiesTest_ObjectPublic extends WithPropertiesTest_ObjectProtected {
     public function __construct(
+        #[Override]
         public WithPropertiesTest_Value $value,
     ) {
         parent::__construct($this->value);

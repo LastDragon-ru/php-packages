@@ -5,6 +5,7 @@ namespace LastDragon_ru\LaraASP\GraphQL\Package\Data\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use LastDragon_ru\LaraASP\Eloquent\Concerns\WithoutTimestamps;
+use Override;
 
 /**
  * @internal
@@ -22,16 +23,19 @@ class TestObject extends Model {
     /**
      * @var ?string
      */
+    #[Override]
     protected $table = 'test_objects';
 
     /**
      * @var string
      */
+    #[Override]
     protected $keyType = 'string';
 
     /**
      * @var bool
      */
+    #[Override]
     public $incrementing = false;
 
     protected static function newFactory(): TestObjectFactory {

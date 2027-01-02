@@ -13,7 +13,7 @@ use Nuwave\Lighthouse\Schema\Source\SchemaSourceProvider;
 use Nuwave\Lighthouse\Schema\TypeRegistry;
 use Override;
 
-use function spl_object_hash;
+use function spl_object_id;
 
 class SchemaBuilderWrapper extends SchemaBuilder {
     protected ?SchemaBuilder $current = null;
@@ -63,7 +63,7 @@ class SchemaBuilderWrapper extends SchemaBuilder {
             $types      = $container->make(TypeRegistry::class);
             $dispatcher = $container->make(Dispatcher::class);
             $directives = $container->make(DirectiveLocator::class);
-            $astCache   = $container->make(SchemaCache::class, ['key' => spl_object_hash($provider)]);
+            $astCache   = $container->make(SchemaCache::class, ['key' => (string) spl_object_id($provider)]);
             $astBuilder = new ASTBuilder($directives, $provider, $dispatcher, $astCache);
             $builder    = new SchemaBuilder($types, $astBuilder);
 

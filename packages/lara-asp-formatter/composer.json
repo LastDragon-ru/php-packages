@@ -18,7 +18,7 @@
     "forum": "https://github.com/LastDragon-ru/php-packages/discussions"
   },
   "require": {
-    "php": "^8.4|^8.5",
+    "php": "^8.5|^8.6",
     "ext-bcmath": "*",
     "ext-intl": "*",
     "ext-mbstring": "*",
@@ -49,7 +49,7 @@
     ]
   },
   "conflict": {
-    "thecodingmachine/safe": "<3.0.0"
+    "thecodingmachine/safe": "<3.4.0"
   },
   "extra": {
     "laravel": {

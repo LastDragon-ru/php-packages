@@ -19,7 +19,7 @@
     "forum": "https://github.com/LastDragon-ru/php-packages/discussions"
   },
   "require": {
-    "php": "^8.4|^8.5",
+    "php": "^8.5|^8.6",
     "lastdragon-ru/graphql-printer": "self.version",
     "phpunit/phpunit": "^13.0.0",
     "webonyx/graphql-php": "^15.53.2"
@@ -45,7 +45,7 @@
     ]
   },
   "conflict": {
-    "thecodingmachine/safe": "<3.0.0"
+    "thecodingmachine/safe": "<3.4.0"
   },
   "config": {
     "sort-packages": true,

@@ -6,6 +6,7 @@ use LastDragon_ru\TextParser\Cursor\Axis;
 use LastDragon_ru\TextParser\Cursor\Cursor;
 use LastDragon_ru\TextParser\Cursor\Offsettable;
 use LastDragon_ru\TextParser\Package\TestCase;
+use Override;
 use PHPUnit\Framework\Attributes\CoversClass;
 
 use function count;
@@ -97,6 +98,7 @@ class ArrayAxisTest_Cursor extends Cursor {
     /**
      * @var Axis<static<ArrayAxisTest_Node>>&Offsettable<static<ArrayAxisTest_Node>>
      */
+    #[Override]
     public Axis&Offsettable $children {
         get => new ArrayAxis(
             fn ($node, $offset) => new static($node, $this, $offset),

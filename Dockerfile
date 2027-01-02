@@ -19,10 +19,10 @@ RUN apt install -y \
 RUN <<EOF
 set -eux
 
-PHP_VERSION=8.5
+PHP_VERSION=8.6
 PHP_CONFIG="/etc/php/${PHP_VERSION}"
 
-LC_ALL=C.UTF-8 add-apt-repository -y ppa:ondrej/php
+LC_ALL=C.UTF-8 curl -sSL https://packages.sury.org/php/README.txt | bash
 DEBIAN_FRONTEND=noninteractive TZ=UTC apt install -y \
     "php${PHP_VERSION}-cli" \
     "php${PHP_VERSION}-common" \

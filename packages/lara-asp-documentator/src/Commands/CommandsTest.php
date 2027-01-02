@@ -89,6 +89,7 @@ class CommandsTest_Provider extends ServiceProvider {
  * @noinspection PhpMultipleClassesDeclarationsInOneFile
  */
 class CommandsTest_CommandA extends Command {
+    #[Override]
     protected $signature = <<<'SIGNATURE'
         test-namespace:command-a
         {arg-a        : Argument a}
@@ -110,7 +111,9 @@ class CommandsTest_CommandA extends Command {
     name: 'test-namespace:command-b',
 )]
 class CommandsTest_CommandB extends Command {
+    #[Override]
     protected $description = 'Command B description.';
+    #[Override]
     protected $aliases     = ['command-b-alias'];
 
     public function __invoke(): void {
@@ -126,6 +129,7 @@ class CommandsTest_CommandB extends Command {
     name: 'test-namespace:command-c',
 )]
 class CommandsTest_CommandC extends Command {
+    #[Override]
     protected $hidden = true;
 
     public function __invoke(): void {

@@ -44,6 +44,7 @@ class FactoryTest__Parent implements NodeParent {
         /**
          * @var list<Node>
          */
+        #[Override]
         public array $children,
     ) {
         // empty

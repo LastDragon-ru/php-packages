@@ -25,6 +25,7 @@ abstract class Resource extends JsonResource implements SafeResource {
     /**
      * @var string|null
      */
+    #[Override]
     public static $wrap        = null;
     private int   $filterLevel = 0;
 

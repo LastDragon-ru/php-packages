@@ -19,7 +19,7 @@
     "forum": "https://github.com/LastDragon-ru/php-packages/discussions"
   },
   "require": {
-    "php": "^8.4|^8.5",
+    "php": "^8.5|^8.6",
     "ext-json": "*",
     "ext-dom": "*",
     "ext-mbstring": "*",
@@ -41,7 +41,6 @@
     "symfony/console": "^8.0.4",
     "symfony/http-foundation": "^8.1.15",
     "symfony/mime": "^8.1.15",
-    "symfony/polyfill-php85": "^1.36.0",
     "symfony/psr-http-message-bridge": "^8.1.15"
   },
   "require-dev": {
@@ -71,7 +70,7 @@
     ]
   },
   "conflict": {
-    "thecodingmachine/safe": "<3.0.0"
+    "thecodingmachine/safe": "<3.4.0"
   },
   "config": {
     "sort-packages": true,

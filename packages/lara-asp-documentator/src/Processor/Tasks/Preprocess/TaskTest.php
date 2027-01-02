@@ -387,6 +387,7 @@ readonly class TaskTest__Parameters implements Parameters {
         /**
          * @var non-empty-string
          */
+        #[Override]
         public string $target,
         public string $a = 'a',
         /**
@@ -407,6 +408,7 @@ readonly class TaskTest__ParametersEmpty implements Parameters {
         /**
          * @var non-empty-string
          */
+        #[Override]
         public string $target,
     ) {
         // empty

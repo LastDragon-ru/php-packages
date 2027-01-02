@@ -18,14 +18,13 @@
     "forum": "https://github.com/LastDragon-ru/php-packages/discussions"
   },
   "require": {
-    "php": "^8.4|^8.5",
+    "php": "^8.5|^8.6",
     "ext-mbstring": "*",
     "illuminate/console": "^13.10.0",
     "illuminate/container": "^13.10.0",
     "illuminate/contracts": "^13.10.0",
     "illuminate/support": "^13.10.0",
-    "symfony/deprecation-contracts": "^3.0.0",
-    "symfony/polyfill-php85": "^1.36.0"
+    "symfony/deprecation-contracts": "^3.0.0"
   },
   "require-dev": {
     "phpunit/phpunit": "^13.0.0",
@@ -51,7 +50,7 @@
     ]
   },
   "conflict": {
-    "thecodingmachine/safe": "<3.0.0"
+    "thecodingmachine/safe": "<3.4.0"
   },
   "extra": {
     "laravel": {

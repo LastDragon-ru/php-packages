@@ -8,7 +8,7 @@ parameters:
     level: 10
 
     # Settings
-    phpVersion: 80400
+    phpVersion: 80500
     rememberPossiblyImpureFunctionValues: false
     checkMissingOverrideMethodAttribute: true
     checkMissingCallableSignature: true

@@ -20,6 +20,7 @@ class Model extends Resolver {
         // empty
     }
 
+    #[Override]
     public ?string $type {
         get {
             // @phpstan-ignore function.alreadyNarrowedType (cached value may refer to an unknown model/class)
