@@ -27,14 +27,14 @@ class Dispatcher implements Subject {
 
     #[Override]
     public function attach(Closure $observer): static {
-        $this->observers->attach($observer);
+        $this->observers[$observer] = null;
 
         return $this;
     }
 
     #[Override]
     public function detach(Closure $observer): static {
-        $this->observers->detach($observer);
+        unset($this->observers[$observer]);
 
         return $this;
     }
