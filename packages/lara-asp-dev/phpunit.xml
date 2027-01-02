@@ -17,4 +17,10 @@
             <directory suffix="Test.php">./src</directory>
         </exclude>
     </source>
+    <php>
+        <ini name="log_errors" value="0"/>
+        <ini name="display_errors" value="0"/>
+        <ini name="error_reporting" value="E_ALL"/>
+        <env verbatim="true" name="COLUMNS" value="120"/>
+    </php>
 </phpunit>
