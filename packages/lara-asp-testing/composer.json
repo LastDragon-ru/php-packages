@@ -70,7 +70,7 @@
     ]
   },
   "conflict": {
-    "thecodingmachine/safe": "<3.0.0"
+    "thecodingmachine/safe": "<3.4.0"
   },
   "config": {
     "sort-packages": true,

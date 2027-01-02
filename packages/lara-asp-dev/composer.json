@@ -27,7 +27,7 @@
     "lastdragon-ru/lara-asp-documentator": "self.version",
     "lastdragon-ru/path": "self.version",
     "nikic/php-parser": "^5.7.0",
-    "nette/neon": "^3.4.4",
+    "nette/neon": "^3.4.5|^4.0.0",
     "phpstan/phpstan": "^2.1.1",
     "symfony/var-dumper": "^8.1.0"
   },
@@ -40,7 +40,7 @@
     }
   },
   "conflict": {
-    "thecodingmachine/safe": "<3.0.0"
+    "thecodingmachine/safe": "<3.4.0"
   },
   "extra": {
     "laravel": {
