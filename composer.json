@@ -217,7 +217,7 @@
       "./vendor/bin/phpunit --display-all-issues"
     ],
     "phpcs": [
-      "./vendor-bin/phpcs/vendor/bin/phpcs -s"
+      "./vendor-bin/phpcs/vendor/bin/phpcs -s -p --cache --parallel=4"
     ],
     "phpcbf": [
       "./vendor-bin/phpcs/vendor/bin/phpcbf"
