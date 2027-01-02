@@ -30,6 +30,12 @@ Please also see [changelog](https://github.com/LastDragon-ru/php-packages/releas
 ## Upgrade from v11
 
 [include:file]: ../../docs/Shared/Upgrade/FromV11.md
+[//]: # (start: preprocess/5705a40b0be0fa1c)
+[//]: # (warning: Generated automatically. Do not edit.)
+
+* [ ] PHP 8.4 is not supported anymore. Migrate to the newer version.
+
+[//]: # (end: preprocess/5705a40b0be0fa1c)
 
 ## Upgrade from v10
 

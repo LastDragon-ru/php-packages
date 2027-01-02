@@ -10,8 +10,9 @@ PHPUnit assertions for GraphQL to check printed/exported type/queries.
 
 | Requirement  | Constraint          | Supported by |
 |--------------|---------------------|------------------|
-|  PHP  | `^8.5` |   `HEAD ⋯ 11.0.0`   |
-|  | `^8.4` |   `HEAD ⋯ 10.0.0`   |
+|  PHP  | `^8.6` |  `HEAD`   |
+|  | `^8.5` |   `HEAD ⋯ 11.0.0`   |
+|  | `^8.4` |   `11.2.1 ⋯ 10.0.0`   |
 |  | `^8.3` |   `10.3.0 ⋯ 10.0.0`   |
 |  PHPUnit  | `^13.0.0` |   `HEAD ⋯ 11.0.0`   |
 |  | `^12.0.0` |   `10.3.0 ⋯ 10.0.0`   |

@@ -30,6 +30,12 @@ Please also see [changelog](https://github.com/LastDragon-ru/php-packages/releas
 ## Upgrade from v11
 
 [include:file]: ../../docs/Shared/Upgrade/Lara/FromV11.md
+[//]: # (start: preprocess/246ef673707afbcc)
+[//]: # (warning: Generated automatically. Do not edit.)
+
+* [ ] PHP 8.4 is not supported anymore. Migrate to the newer version.
+
+[//]: # (end: preprocess/246ef673707afbcc)
 
 # Upgrade from v10
 

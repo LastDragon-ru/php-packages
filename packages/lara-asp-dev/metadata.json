@@ -8,8 +8,8 @@
     "requirements": {
         "HEAD": {
             "php": [
-                "^8.5",
-                "^8.4"
+                "^8.6",
+                "^8.5"
             ],
             "phpstan/phpstan": [
                 "^2.1.1"
