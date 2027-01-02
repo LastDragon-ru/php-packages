@@ -27,6 +27,10 @@ Please also see [changelog](https://github.com/LastDragon-ru/php-packages/releas
 
 [//]: # (end: preprocess/aa9fc458898c7c1c)
 
+## Upgrade from v11
+
+[include:file]: ../../docs/Shared/Upgrade/FromV11.md
+
 # Upgrade from v10
 
 [include:file]: ../../docs/Shared/Upgrade/FromV10.md
